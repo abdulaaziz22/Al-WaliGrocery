@@ -34,6 +34,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">البضاعة</a>
   <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
   <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.*') ? 'on' : '' }}">تسجيل دفعة</a>
+  <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
+  <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'on' : '' }}">الموردون</a>
+  <a href="{{ route('purchases.create') }}" class="{{ request()->routeIs('purchases.*') ? 'on' : '' }}">فاتورة شراء</a>
+  <a href="{{ route('supplier-payments.create') }}" class="{{ request()->routeIs('supplier-payments.*') ? 'on' : '' }}">دفعة لمورد</a>
 </nav>
 <main>
   @if(session('ok'))<div class="alert alert-success py-2">{{ session('ok') }}</div>@endif

@@ -32,4 +32,24 @@
     </div>
   </div>
 </div>
+
+<h2 class="h6 muted mt-4 mb-2">الموردون</h2>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="panel"><div class="muted">إجمالي المستحق للموردين</div>
+      <div class="h3 mb-0 num {{ $supOverdue->count() ? 'warn' : '' }}">{{ number_format($owed) }} <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel">
+      <h2 class="h6 mb-3">موردون حان موعد سدادهم</h2>
+      @forelse($supOverdue as $c)
+        <a href="{{ route('suppliers.show', $c) }}" class="d-flex justify-content-between text-decoration-none text-reset py-2 border-bottom">
+          <span>{{ $c->name }}</span><span class="num warn">{{ number_format($c->overdue) }} {{ config('app.currency', 'ر.س') }}</span>
+        </a>
+      @empty
+        <p class="muted mb-0">لا توجد مستحقات متأخرة للموردين.</p>
+      @endforelse
+    </div>
+  </div>
+</div>
 @endsection
