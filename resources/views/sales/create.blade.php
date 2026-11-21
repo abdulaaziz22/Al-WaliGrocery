@@ -17,7 +17,7 @@
       <select name="customer_id" id="cust" class="form-select" required>
         <option value="">اختر العميل</option>
         @foreach($customers as $c)
-          <option value="{{ $c->id }}" data-limit="{{ $c->credit_limit }}" data-bal="{{ $c->balance }}" data-days="{{ $c->default_days }}" @selected(old('customer_id', $selected) == $c->id)>{{ $c->name }}</option>
+          <option value="{{ $c->id }}" data-limit="{{ $c->credit_limit }}" data-bal="{{ $c->balance }}" data-days="{{ $c->default_days }}" data-rule="{{ $c->due_rule }}" data-cutoff="{{ $c->cutoff_day ?: 25 }}" @selected(old('customer_id', $selected) == $c->id)>{{ $c->name }}</option>
         @endforeach
       </select></div>
     <div class="col-md-3"><label class="form-label">تاريخ الفاتورة</label><input type="date" name="invoice_date" id="d1" class="form-control" value="{{ old('invoice_date', now()->toDateString()) }}" required></div>
@@ -112,9 +112,16 @@ function recalc(){
   const over = lim > 0 && after > lim;
   info.classList.toggle('bad', over); box.classList.toggle('d-none', !over);
 }
+const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
 function setDue(){
-  const o = cust.selectedOptions[0]; if (!o || !o.value || !$('#d1').value) return;
-  const d = new Date($('#d1').value); d.setDate(d.getDate() + +o.dataset.days); $('#d2').value = d.toISOString().slice(0,10);
+  const o = cust.selectedOptions[0], v = $('#d1').value; if (!o || !o.value || !v) return;
+  const [y, m, dd] = v.split('-').map(Number);
+  let due;
+  if (o.dataset.rule === 'month_end') {
+    const cut = +o.dataset.cutoff || 25;
+    due = new Date(y, (m - 1) + (dd > cut ? 1 : 0) + 1, 0);          // آخر يوم في الشهر
+  } else due = new Date(y, m - 1, dd + (+o.dataset.days || 0));
+  $('#d2').value = ymd(due);
 }
 
 $('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.nm').focus(); };

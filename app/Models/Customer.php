@@ -4,8 +4,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
-    protected $fillable = ['name','phone','address','credit_limit','default_days','active','notes'];
+    protected $fillable = ['name','phone','address','credit_limit','default_days','due_rule','cutoff_day','active','notes'];
     protected $casts = ['active' => 'boolean'];
+
+    // تاريخ الاستحقاق: نهاية الشهر، وإذا كانت الفاتورة بعد يوم القطع (25) فنهاية الشهر التالي
+    public function dueDateFor($date)
+    {
+        $d = \Illuminate\Support\Carbon::parse($date)->startOfDay();
+        if (($this->due_rule ?? 'month_end') === 'days') return $d->addDays((int) $this->default_days);
+        $cut = $this->cutoff_day ?: 25;
+        return ($d->day > $cut ? $d->copy()->startOfMonth()->addMonth() : $d->copy()->startOfMonth())->endOfMonth()->startOfDay();
+    }
 
     public function sales() { return $this->hasMany(Sale::class); }
     public function payments() { return $this->hasMany(Payment::class); }

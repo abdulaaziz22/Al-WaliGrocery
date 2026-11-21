@@ -113,9 +113,16 @@ function recalc(){
   const over = lim > 0 && after > lim;
   info.classList.toggle('bad', over); box.classList.toggle('d-none', !over);
 }
+const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
 function setDue(){
-  const o = cust.selectedOptions[0]; if (!o || !o.value || !$('#d1').value) return;
-  const d = new Date($('#d1').value); d.setDate(d.getDate() + +o.dataset.days); $('#d2').value = d.toISOString().slice(0,10);
+  const o = cust.selectedOptions[0], v = $('#d1').value; if (!o || !o.value || !v) return;
+  const [y, m, dd] = v.split('-').map(Number);
+  let due;
+  if (o.dataset.rule === 'month_end') {
+    const cut = +o.dataset.cutoff || 25;
+    due = new Date(y, (m - 1) + (dd > cut ? 1 : 0) + 1, 0);          // آخر يوم في الشهر
+  } else due = new Date(y, m - 1, dd + (+o.dataset.days || 0));
+  $('#d2').value = ymd(due);
 }
 
 $('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.nm').focus(); };

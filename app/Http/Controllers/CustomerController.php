@@ -7,7 +7,8 @@ class CustomerController extends Controller
 {
     private function rules() {
         return ['name' => 'required|string|max:120', 'phone' => 'nullable|string|max:30', 'address' => 'nullable|string|max:255',
-                'credit_limit' => 'required|numeric|min:0', 'default_days' => 'required|integer|min:0|max:365', 'notes' => 'nullable|string'];
+                'credit_limit' => 'required|numeric|min:0', 'default_days' => 'required|integer|min:0|max:365', 'notes' => 'nullable|string',
+                'due_rule' => 'required|in:month_end,days', 'cutoff_day' => 'nullable|integer|min:1|max:31'];
     }
     public function index(Request $r)
     {

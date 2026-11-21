@@ -6,6 +6,7 @@
   <div>
     <h1 class="h4 mb-0">{{ $customer->name }} @unless($customer->active)<span class="badge text-bg-secondary">موقوف</span>@endunless</h1>
     <div class="muted" dir="ltr" style="text-align:right">{{ $customer->phone }}</div>
+    <div class="muted small">الاستحقاق: {{ ($customer->due_rule ?? 'month_end') === 'days' ? $customer->default_days.' يوم من تاريخ الفاتورة' : 'نهاية الشهر (الفواتير بعد يوم '.($customer->cutoff_day ?: 25).' تُرحَّل لنهاية الشهر التالي)' }}</div>
   </div>
   <div class="d-flex gap-2">
     <a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-main">فاتورة جديدة</a>
