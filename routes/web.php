@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController};
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController};
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
@@ -13,3 +13,10 @@ Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
 Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
 Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
 Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
+
+Route::resource('suppliers', SupplierController::class)->except(['destroy']);
+Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
+Route::post('purchases', [PurchaseController::class, 'store'])->name('purchases.store');
+Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+Route::get('supplier-payments/create', [SupplierPaymentController::class, 'create'])->name('supplier-payments.create');
+Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');

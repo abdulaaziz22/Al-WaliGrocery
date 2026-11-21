@@ -1,0 +1,47 @@
+@extends('layouts.app')
+@section('title', $supplier->name)
+@section('content')
+@php $cur = config('app.currency', 'ر.س'); $u = $supplier->usage; $bal = $supplier->balance; @endphp
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-0">{{ $supplier->name }} @unless($supplier->active)<span class="badge text-bg-secondary">موقوف</span>@endunless</h1>
+    <div class="muted" dir="ltr" style="text-align:right">{{ $supplier->phone }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ route('purchases.create', ['supplier' => $supplier->id]) }}" class="btn btn-main">فاتورة شراء جديدة</a>
+    <a href="{{ route('supplier-payments.create', ['supplier' => $supplier->id]) }}" class="btn btn-outline-dark">دفعة للمورد</a>
+    <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-secondary">تعديل</a>
+  </div>
+</div>
+<div class="panel mb-3">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-4"><div class="muted">المستحق للمورد</div><div class="h3 mb-0 num {{ $bal > 0 ? 'bad' : 'okc' }}">{{ number_format($bal) }} <small class="fs-6 muted">{{ $cur }}</small></div></div>
+    <div class="col-md-4"><div class="muted">المتأخر</div><div class="h5 mb-0 num {{ $supplier->overdue > 0 ? 'bad' : 'muted' }}">{{ number_format($supplier->overdue) }}</div></div>
+    <div class="col-md-4">
+      @if($supplier->credit_limit > 0)
+        <div class="d-flex justify-content-between muted"><span>السقف {{ number_format($supplier->credit_limit) }}</span><span class="num">{{ $u }}%</span></div>
+        <div class="meter {{ $u >= 100 ? 'over' : ($u >= 80 ? 'hot' : '') }} mt-1"><i style="width:{{ min(100, $u) }}%"></i></div>
+      @else <div class="muted">بلا سقف محدد</div> @endif
+    </div>
+  </div>
+</div>
+<div class="panel p-0 table-responsive">
+<table class="table align-middle mb-0">
+  <thead><tr><th>التاريخ</th><th>البيان</th><th>الاستحقاق</th><th>مشتريات</th><th>مدفوع</th><th>الرصيد</th></tr></thead>
+  <tbody>
+  @forelse($rows as $r)
+    <tr>
+      <td class="num">{{ $r['date']->format('Y-m-d') }}</td>
+      <td>@if(!empty($r['purchase']))<a href="{{ route('purchases.show', $r['purchase']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@else{{ $r['text'] }}@endif</td>
+      <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due']?->format('Y-m-d') ?? '' }}</td>
+      <td class="num">{{ $r['debit'] ? number_format($r['debit']) : '' }}</td>
+      <td class="num okc">{{ $r['credit'] ? number_format($r['credit']) : '' }}</td>
+      <td class="num fw-medium">{{ number_format($r['balance']) }}</td>
+    </tr>
+  @empty
+    <tr><td colspan="6" class="text-center muted py-4">لا توجد حركات. سجّل أول فاتورة لهذا المورد.</td></tr>
+  @endforelse
+  </tbody>
+</table>
+</div>
+@endsection

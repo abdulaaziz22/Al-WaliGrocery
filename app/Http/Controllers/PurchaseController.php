@@ -1,0 +1,55 @@
+<?php
+namespace App\Http\Controllers;
+use App\Models\{Supplier, Product, Purchase};
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class PurchaseController extends Controller
+{
+    public function create(Request $r)
+    {
+        $suppliers = Supplier::where('active', true)->withSum('purchases', 'total')->withSum('payments', 'amount')->orderBy('name')->get();
+        return view('purchases.create', ['suppliers' => $suppliers, 'products' => Product::orderBy('name')->get(), 'selected' => $r->supplier]);
+    }
+
+    public function store(Request $r)
+    {
+        $d = $r->validate([
+            'supplier_id' => 'required|exists:suppliers,id', 'invoice_date' => 'required|date', 'due_date' => 'required|date|after_or_equal:invoice_date',
+            'ref_no' => 'nullable|string|max:60', 'notes' => 'nullable|string',
+            'items' => 'required|array|min:1', 'items.*.name' => 'required|string', 'items.*.product_id' => 'nullable|exists:products,id',
+            'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0',
+        ]);
+        $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($d['supplier_id']);
+        $total = collect($d['items'])->sum(fn ($i) => $i['qty'] * $i['price']);
+
+        if ($supplier->credit_limit > 0 && $supplier->balance + $total > $supplier->credit_limit && ! $r->boolean('force'))
+            return back()->withInput()->withErrors(['limit' => 'هذه الفاتورة تتجاوز سقف المورد ('.number_format($supplier->credit_limit).'). فعّل خيار "تجاوز السقف" للمتابعة.']);
+
+        $purchase = DB::transaction(function () use ($d, $total) {
+            $purchase = Purchase::create(collect($d)->only(['supplier_id', 'invoice_date', 'due_date', 'ref_no', 'notes'])->all() + ['total' => $total]);
+            foreach ($d['items'] as $i) {
+                $name = trim($i['name']);
+                $p = (! empty($i['product_id']) ? Product::find($i['product_id']) : null) ?? Product::firstOrNew(['name' => $name]);
+                $oldQty = max(0, (float) $p->qty); $oldCost = (float) $p->cost;
+                $newQty = $oldQty + $i['qty'];
+                // الكلفة = متوسط مرجّح بين المخزون الحالي والكمية المشتراة
+                $p->cost = $newQty > 0 ? round(($oldQty * $oldCost + $i['qty'] * $i['price']) / $newQty, 2) : $i['price'];
+                $p->qty = (float) $p->qty + $i['qty'];
+                if (! $p->exists) { $p->unit = 'قطعة'; $p->price = $i['price']; }
+                elseif ($p->price <= 0) $p->price = $i['price'];
+                $p->save();
+                $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'qty' => $i['qty'], 'cost' => $i['price']]);
+            }
+            return $purchase;
+        });
+        return redirect()->route('purchases.show', $purchase)->with('ok', 'تم تسجيل فاتورة الشراء وإضافة الكميات للمخزون');
+    }
+
+    public function show(Purchase $purchase)
+    {
+        $purchase->load('items');
+        $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($purchase->supplier_id);
+        return view('purchases.show', compact('purchase', 'supplier'));
+    }
+}
