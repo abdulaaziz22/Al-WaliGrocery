@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1b2a3a;--bg:#eef1f4;--line:#d9dfe5;--accent:#0b6e6e;--bad:#b3261e;--warn:#a15c00;--ok:#2e7d32;--muted:#5d6b79}
-body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
 .side{position:fixed;inset:0 0 0 auto;width:220px;background:var(--ink);padding:1.5rem 1rem;z-index:10}
 .side .brand{color:#fff;font-weight:600;font-size:1.25rem;margin-bottom:1.5rem}
 .side a{display:block;color:#c9d3dd;text-decoration:none;padding:.6rem .8rem;border-radius:6px;margin-bottom:2px}
@@ -49,6 +49,28 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   table.stack td.cell::before{display:block;margin-bottom:.2rem}
   table.stack td .form-control{max-width:60%}
   table.stack td.cell .form-control{max-width:100%}
+  /* أول خلية = عنوان البطاقة (الاسم أو التاريخ) بدون وسم */
+  table.stack td:first-child{font-weight:600;font-size:1.02rem}
+  table.stack td:first-child::before{content:none}
+  /* بنود الفاتورة (عرض): الصنف في سطر، ثم الكمية × السعر والإجمالي */
+  table.stack.items tbody tr{display:grid;grid-template-columns:auto auto 1fr;column-gap:.5rem;align-items:baseline}
+  table.stack.items td{display:block;padding:0!important}
+  table.stack.items td::before{content:none}
+  table.stack.items tbody td:nth-child(1){display:none}
+  table.stack.items tbody td:nth-child(2){grid-column:1/-1;font-weight:600;margin-bottom:.15rem}
+  table.stack.items tbody td:nth-child(3)::after{content:" ×";color:var(--muted)}
+  table.stack.items tbody td:nth-child(5){text-align:end;font-weight:600}
+  table.stack.items tfoot tr{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}
+  table.stack.items tfoot td{padding:0!important;display:block}
+  /* بنود الفاتورة والإدخال السريع (تعديل): شبكة من 3 أعمدة */
+  table.stack.edit tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.8rem .9rem}
+  table.stack.edit td{display:block;padding:0!important;text-align:start;font-weight:400;font-size:inherit}
+  table.stack.edit td::before{display:block;content:attr(data-label);margin-bottom:.15rem;font-size:.8rem;color:var(--muted)}
+  table.stack.edit td:first-child{grid-column:1/-1}
+  table.stack.edit td .form-control{max-width:100%;width:100%}
+  table.stack.edit td.sub{align-self:end;font-weight:600;padding-bottom:.35rem!important}
+  table.stack.edit.inv td:last-child{grid-column:1/-1}
+  table.stack.edit.inv td:last-child::before{content:none}
 }
 </style>
 </head>

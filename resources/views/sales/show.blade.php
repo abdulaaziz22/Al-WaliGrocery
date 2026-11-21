@@ -35,7 +35,7 @@
   </div>
 
   <div class="table-responsive">
-  <table class="table align-middle">
+  <table class="table align-middle items">
     <thead><tr><th style="width:50px">#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
     <tbody>
       @foreach($sale->items as $i => $it)

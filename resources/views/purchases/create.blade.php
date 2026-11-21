@@ -25,13 +25,13 @@
   </div>
   <div id="limitInfo" class="small muted mt-2"></div>
 
-  <table class="table align-middle mt-3" id="items">
+  <table class="table align-middle mt-3 edit inv" id="items">
     <thead><tr><th>الصنف (اكتب حرفاً أو كلمة للبحث)</th><th style="width:110px">الكمية</th><th style="width:130px">سعر الشراء</th><th style="width:130px">الإجمالي</th><th style="width:50px"></th></tr></thead>
     <tbody></tbody>
   </table>
   <button type="button" class="btn btn-outline-dark btn-sm" id="add">إضافة بند</button>
 
-  <div class="d-flex justify-content-between align-items-center mt-4 border-top pt-3">
+  <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-4 border-top pt-3">
     <div class="form-check d-none" id="forceBox"><input type="checkbox" name="force" value="1" class="form-check-input" id="force"><label for="force" class="form-check-label bad">تجاوز السقف لهذه الفاتورة</label></div>
     <div class="ms-auto h4 mb-0 num">الإجمالي: <span id="total">0</span></div>
   </div>

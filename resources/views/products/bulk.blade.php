@@ -9,7 +9,7 @@
 <form method="post" action="{{ route('products.bulk.store') }}" class="panel">
   @csrf
   <div class="table-responsive">
-    <table class="table table-sm align-middle" id="g">
+    <table class="table table-sm align-middle edit" id="g">
       <thead><tr><th>الصنف</th><th style="width:110px">الوحدة</th><th style="width:100px">الكمية</th><th style="width:110px">الكلفة</th><th style="width:120px">الإجمالي</th><th style="width:120px">سعر البيع (اختياري)</th></tr></thead>
       <tbody></tbody>
     </table>
