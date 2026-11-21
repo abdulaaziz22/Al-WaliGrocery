@@ -2,7 +2,7 @@
 @section('title', 'البضاعة')
 @section('content')
 @php $cur = config('app.currency', 'ر.س'); @endphp
-<h1 class="h4 mb-3">البضاعة</h1>
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">البضاعة</h1><a href="{{ route('products.bulk') }}" class="btn btn-main">إدخال سريع (جدول)</a></div>
 
 <form method="post" action="{{ route('products.import') }}" enctype="multipart/form-data" class="panel mb-3">
   @csrf

@@ -32,6 +32,36 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('ok', 'تم حفظ تعديلات الصنف');
     }
 
+    public function bulk() { return view('products.bulk'); }
+
+    public function bulkStore(Request $r)
+    {
+        $r->validate(['rows' => 'required|array', 'margin' => 'nullable|numeric|min:0|max:1000']);
+        $margin = (float) $r->input('margin', 0);
+        $new = $upd = 0;
+
+        DB::transaction(function () use ($r, $margin, &$new, &$upd) {
+            foreach ($r->input('rows') as $row) {
+                $name = trim((string) ($row['name'] ?? ''));
+                if ($name === '') continue;
+                $qty = $this->num($row['qty'] ?? 0); $cost = $this->num($row['cost'] ?? 0);
+                $total = $this->num($row['total'] ?? 0); $price = $this->num($row['price'] ?? 0);
+                if ($cost <= 0 && $total > 0 && $qty > 0) $cost = round($total / $qty, 2);
+
+                $p = Product::firstOrNew(['name' => $name]);
+                $isNew = ! $p->exists;
+                $unit = trim((string) ($row['unit'] ?? ''));
+                $p->unit = $unit !== '' ? $unit : ($p->unit ?: 'قطعة');
+                $p->qty = $qty; $p->cost = $cost;
+                if ($price > 0) $p->price = $price;
+                elseif ($isNew || $p->price <= 0) $p->price = round($cost * (1 + $margin / 100), 2);
+                $p->save();
+                $isNew ? $new++ : $upd++;
+            }
+        });
+        return redirect()->route('products.index')->with('ok', "تم حفظ البضاعة: $new جديد، $upd محدّث");
+    }
+
     public function destroy(Product $product) { $product->delete(); return back()->with('ok', 'تم حذف الصنف'); }
 
     // استيراد من إكسل: الصنف | الوحدة | الكمية | الكلفة | الإجمالي

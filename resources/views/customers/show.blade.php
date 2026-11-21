@@ -32,7 +32,7 @@
   @forelse($rows as $r)
     <tr>
       <td class="num">{{ $r['date']->format('Y-m-d') }}</td>
-      <td>{{ $r['text'] }}</td>
+      <td>@if(!empty($r['sale']))<a href="{{ route('sales.show', $r['sale']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@else{{ $r['text'] }}@endif</td>
       <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due']?->format('Y-m-d') ?? '' }}</td>
       <td class="num">{{ $r['debit'] ? number_format($r['debit']) : '' }}</td>
       <td class="num okc">{{ $r['credit'] ? number_format($r['credit']) : '' }}</td>

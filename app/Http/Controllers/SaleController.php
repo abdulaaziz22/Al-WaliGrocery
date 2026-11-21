@@ -24,10 +24,18 @@ class SaleController extends Controller
         if ($customer->credit_limit > 0 && $customer->balance + $total > $customer->credit_limit && ! $r->boolean('force'))
             return back()->withInput()->withErrors(['limit' => 'هذه الفاتورة تتجاوز سقف العميل ('.number_format($customer->credit_limit).'). فعّل خيار "تجاوز السقف" للمتابعة.']);
 
-        DB::transaction(function () use ($d, $total) {
+        $sale = DB::transaction(function () use ($d, $total) {
             $sale = Sale::create(collect($d)->only(['customer_id', 'invoice_date', 'due_date', 'notes'])->all() + ['total' => $total]);
             foreach ($d['items'] as $i) $sale->items()->create($i);
+            return $sale;
         });
-        return redirect()->route('customers.show', $customer)->with('ok', 'تم تسجيل الفاتورة');
+        return redirect()->route('sales.show', $sale)->with('ok', 'تم تسجيل الفاتورة');
+    }
+
+    public function show(Sale $sale)
+    {
+        $sale->load('items');
+        $customer = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($sale->customer_id);
+        return view('sales.show', compact('sale', 'customer'));
     }
 }

@@ -4,9 +4,12 @@ use App\Http\Controllers\{DashboardController, CustomerController, ProductContro
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
+Route::get('products/bulk', [ProductController::class, 'bulk'])->name('products.bulk');
+Route::post('products/bulk', [ProductController::class, 'bulkStore'])->name('products.bulk.store');
 Route::post('products/import', [ProductController::class, 'import'])->name('products.import');
 Route::resource('products', ProductController::class)->only(['index', 'store', 'destroy', 'edit', 'update']);
 Route::get('sales/create', [SaleController::class, 'create'])->name('sales.create');
 Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
+Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
 Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
 Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
