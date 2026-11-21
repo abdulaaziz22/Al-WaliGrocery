@@ -2,7 +2,7 @@
 @section('title', 'فاتورة #'.$sale->id)
 @section('content')
 <style>
-@media print{.side,.noprint,.alert{display:none!important}main{margin:0;padding:0;max-width:none}body{background:#fff}.panel{border:0;padding:0}}
+@media print{.side,.topbar,.scrim,.noprint,.alert{display:none!important}main{margin:0;padding:0;max-width:none}body{background:#fff}.panel{border:0;padding:0}}
 .inv-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:1rem}
 </style>
 @php

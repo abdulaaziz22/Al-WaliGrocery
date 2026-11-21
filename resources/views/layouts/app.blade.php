@@ -13,7 +13,7 @@ body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg
 .side .brand{color:#fff;font-weight:600;font-size:1.25rem;margin-bottom:1.5rem}
 .side a{display:block;color:#c9d3dd;text-decoration:none;padding:.6rem .8rem;border-radius:6px;margin-bottom:2px}
 .side a:hover,.side a.on{background:rgba(255,255,255,.1);color:#fff}
-main{margin-right:220px;padding:2rem;max-width:1100px}
+main{margin-right:220px;padding:2rem;max-width:1280px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1.25rem}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn-main{background:var(--accent);color:#fff;border:0}.btn-main:hover{background:#085858;color:#fff}
@@ -23,11 +23,39 @@ main{margin-right:220px;padding:2rem;max-width:1100px}
 .meter.hot i{background:var(--warn)}.meter.over i{background:var(--bad)}
 table th{font-weight:500;color:var(--muted);font-size:.9rem}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:768px){.side{position:static;width:auto;display:flex;gap:.25rem;flex-wrap:wrap;padding:.75rem}.side .brand{width:100%;margin:0 0 .25rem}main{margin:0;padding:1rem}}
+.topbar{display:none}
+.scrim{display:none}
+@media(max-width:991.98px){
+  .topbar{display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:.6rem 1rem;font-weight:600}
+  .topbar button{background:none;border:0;color:#fff;font-size:1.5rem;line-height:1;padding:.2rem .5rem;border-radius:6px}
+  .side{transform:translateX(100%);transition:transform .2s ease;width:250px;overflow-y:auto;z-index:30}
+  .side.open{transform:none}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+  main{margin:0;padding:1rem}
+}
+@media(max-width:767.98px){
+  input,select,textarea{font-size:16px!important}
+  .btn{min-height:40px}
+  .panel{padding:1rem}
+  .d-flex.gap-2{flex-wrap:wrap}
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tfoot,table.stack tr{display:block;width:100%}
+  table.stack tr{padding:.6rem .9rem;border-bottom:1px solid var(--line)}
+  table.stack td{display:flex;justify-content:space-between;align-items:center;gap:1rem;border:0;padding:.25rem 0!important;text-align:end}
+  table.stack td::before{content:attr(data-label);color:var(--muted);font-size:.85rem;flex:none;text-align:start}
+  table.stack td[data-label=""]::before{content:none}
+  table.stack td.mx{display:none}
+  table.stack td.cell{display:block;text-align:start}
+  table.stack td.cell::before{display:block;margin-bottom:.2rem}
+  table.stack td .form-control{max-width:60%}
+  table.stack td.cell .form-control{max-width:100%}
+}
 </style>
 </head>
 <body>
-<nav class="side">
+<header class="topbar"><button type="button" id="menuBtn" aria-label="القائمة" aria-expanded="false">&#9776;</button><span>دفتر الآجل</span></header>
+<div class="scrim" id="scrim"></div>
+<nav class="side" id="side">
   <div class="brand">دفتر الآجل</div>
   <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">الرئيسية</a>
   <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'on' : '' }}">العملاء</a>
@@ -44,5 +72,32 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   @if($errors->any())<div class="alert alert-danger py-2">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
   @yield('content')
 </main>
+<script>
+(() => {
+  const side = document.getElementById('side'), scrim = document.getElementById('scrim'), btn = document.getElementById('menuBtn');
+  const set = o => { side.classList.toggle('open', o); scrim.classList.toggle('show', o); btn.setAttribute('aria-expanded', o); };
+  btn.onclick = () => set(!side.classList.contains('open'));
+  scrim.onclick = () => set(false);
+  side.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+
+  // تحويل الجداول إلى بطاقات على الجوال: نكتب اسم العمود على كل خلية
+  function label(t){
+    const heads = [...t.querySelectorAll('thead th')].map(h => h.textContent.trim());
+    t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => {
+      let i = 0;
+      [...tr.cells].forEach(td => {
+        const span = td.colSpan || 1;
+        td.dataset.label = span > 1 ? '' : (heads[i] || ''); i += span;
+        td.classList.toggle('mx', !td.textContent.trim() && !td.querySelector('input,select,button,a,form,textarea'));
+      });
+    });
+  }
+  document.querySelectorAll('main table').forEach(t => {
+    t.classList.add('stack'); label(t);
+    new MutationObserver(() => label(t)).observe(t, { childList: true, subtree: true });
+  });
+})();
+</script>
 </body>
 </html>
