@@ -1,0 +1,35 @@
+@extends('layouts.app')
+@section('content')
+<h1 class="h4 mb-4">الرئيسية</h1>
+<div class="panel mb-4">
+  <div class="muted">إجمالي المبالغ المستحقة على {{ $count }} عميل</div>
+  <div class="display-6 num {{ $overdue->count() ? 'bad' : '' }}">{{ number_format($totalDebt) }} <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h2 class="h6 mb-3">متأخرون عن موعد السداد</h2>
+      @forelse($overdue as $c)
+        <a href="{{ route('customers.show', $c) }}" class="d-flex justify-content-between text-decoration-none text-reset py-2 border-bottom">
+          <span>{{ $c->name }}</span><span class="num bad">{{ number_format($c->overdue) }} {{ config('app.currency', 'ر.س') }}</span>
+        </a>
+      @empty
+        <p class="muted mb-0">لا يوجد متأخرون. كل الفواتير المستحقة مسددة.</p>
+      @endforelse
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2 class="h6 mb-3">اقتربوا من السقف</h2>
+      @forelse($nearLimit as $c)
+        <a href="{{ route('customers.show', $c) }}" class="d-block text-decoration-none text-reset py-2 border-bottom">
+          <div class="d-flex justify-content-between"><span>{{ $c->name }}</span><span class="num {{ $c->usage >= 100 ? 'bad' : 'warn' }}">{{ $c->usage }}%</span></div>
+          <div class="meter {{ $c->usage >= 100 ? 'over' : 'hot' }} mt-1"><i style="width:{{ min(100, $c->usage) }}%"></i></div>
+        </a>
+      @empty
+        <p class="muted mb-0">لا أحد قريب من سقفه.</p>
+      @endforelse
+    </div>
+  </div>
+</div>
+@endsection

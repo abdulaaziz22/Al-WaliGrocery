@@ -1,0 +1,12 @@
+<?php
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController};
+
+Route::get('/', DashboardController::class)->name('dashboard');
+Route::resource('customers', CustomerController::class)->except(['destroy']);
+Route::post('products/import', [ProductController::class, 'import'])->name('products.import');
+Route::resource('products', ProductController::class)->only(['index', 'store', 'destroy', 'edit', 'update']);
+Route::get('sales/create', [SaleController::class, 'create'])->name('sales.create');
+Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
+Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
+Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
