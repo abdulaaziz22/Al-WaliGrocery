@@ -12,11 +12,13 @@
 @endphp
 <div class="d-flex flex-wrap gap-2 mb-3 noprint">
   <button onclick="window.print()" class="btn btn-main">طباعة</button>
+  <button type="button" id="pdfShare" class="btn btn-outline-dark">مشاركة PDF</button>
+  <a href="{{ route('sales.pdf', ['sale' => $sale->id, 'dl' => 1]) }}" class="btn btn-outline-secondary">تحميل PDF</a>
   <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-dark">كشف حساب العميل</a>
   <a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-outline-secondary">فاتورة جديدة لنفس العميل</a>
 </div>
 
-<div class="panel">
+<div class="panel" id="invoice">
   <div class="inv-head d-flex flex-wrap justify-content-between gap-3">
     <div>
       <div class="muted">فاتورة بيع آجل</div>
@@ -55,4 +57,26 @@
     @endif
   </div>
 </div>
+
+<script>
+(() => {
+  const url = "{{ route('sales.pdf', $sale) }}", name = 'invoice-{{ $sale->id }}.pdf', btn = document.getElementById('pdfShare');
+  // نجهّز الملف مسبقاً ليكون زر المشاركة فورياً (بعض الجوالات تشترط أن تأتي المشاركة مباشرة بعد اللمس)
+  let pending = null;
+  const getBlob = () => pending || (pending = fetch(url, { credentials: 'same-origin' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).catch(e => { pending = null; throw e; }));
+  window.addEventListener('load', () => getBlob().catch(() => {}));
+  btn.onclick = async () => {
+    const t = btn.textContent; btn.disabled = true; btn.textContent = 'جارٍ التجهيز…';
+    try {
+      const blob = await getBlob(), file = new File([blob], name, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: name }); }
+        catch (e) { if (e.name === 'NotAllowedError') location.href = url + '?dl=1'; else throw e; }
+      } else location.href = url + '?dl=1';
+    } catch (e) { if (e.name !== 'AbortError') alert('تعذّر إنشاء ملف PDF. جرّب زر تحميل PDF.'); }
+    finally { btn.disabled = false; btn.textContent = t; }
+  };
+})();
+</script>
 @endsection

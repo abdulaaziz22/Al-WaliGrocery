@@ -38,4 +38,26 @@ class SaleController extends Controller
         $customer = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($sale->customer_id);
         return view('sales.show', compact('sale', 'customer'));
     }
+
+    public function pdf(Sale $sale)
+    {
+        $sale->load('items');
+        $customer = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($sale->customer_id);
+        $html = view('sales.pdf', ['sale' => $sale, 'customer' => $customer])->render();
+
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('app/mpdf'));
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 14, 'margin_right' => 14,
+            'tempDir' => storage_path('app/mpdf'),
+        ]);
+        $mpdf->SetDirectionality('rtl');
+        $mpdf->SetTitle('invoice-'.$sale->id);
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output('', 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => (request()->boolean('dl') ? 'attachment' : 'inline').'; filename="invoice-'.$sale->id.'.pdf"',
+        ]);
+    }
 }

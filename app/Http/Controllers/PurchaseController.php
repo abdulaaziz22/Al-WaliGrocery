@@ -52,4 +52,26 @@ class PurchaseController extends Controller
         $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($purchase->supplier_id);
         return view('purchases.show', compact('purchase', 'supplier'));
     }
+
+    public function pdf(Purchase $purchase)
+    {
+        $purchase->load('items');
+        $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($purchase->supplier_id);
+        $html = view('purchases.pdf', ['purchase' => $purchase, 'supplier' => $supplier])->render();
+
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('app/mpdf'));
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 14, 'margin_right' => 14,
+            'tempDir' => storage_path('app/mpdf'),
+        ]);
+        $mpdf->SetDirectionality('rtl');
+        $mpdf->SetTitle('purchase-'.$purchase->id);
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output('', 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => (request()->boolean('dl') ? 'attachment' : 'inline').'; filename="purchase-'.$purchase->id.'.pdf"',
+        ]);
+    }
 }

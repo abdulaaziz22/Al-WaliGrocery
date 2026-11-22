@@ -11,6 +11,7 @@ Route::resource('products', ProductController::class)->only(['index', 'store', '
 Route::get('sales/create', [SaleController::class, 'create'])->name('sales.create');
 Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
 Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
+Route::get('sales/{sale}/pdf', [SaleController::class, 'pdf'])->name('sales.pdf');
 Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
 Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
 
@@ -18,5 +19,6 @@ Route::resource('suppliers', SupplierController::class)->except(['destroy']);
 Route::get('purchases/create', [PurchaseController::class, 'create'])->name('purchases.create');
 Route::post('purchases', [PurchaseController::class, 'store'])->name('purchases.store');
 Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
+Route::get('purchases/{purchase}/pdf', [PurchaseController::class, 'pdf'])->name('purchases.pdf');
 Route::get('supplier-payments/create', [SupplierPaymentController::class, 'create'])->name('supplier-payments.create');
 Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
