@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Customer, Product, Sale};
+use App\Services\Stock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,12 @@ class SaleController extends Controller
 
         $sale = DB::transaction(function () use ($d, $total) {
             $sale = Sale::create(collect($d)->only(['customer_id', 'invoice_date', 'due_date', 'notes'])->all() + ['total' => $total]);
-            foreach ($d['items'] as $i) $sale->items()->create($i);
+            foreach ($d['items'] as $i) {
+                $sale->items()->create($i);
+                if (! empty($i['product_id']) && ($p = Product::find($i['product_id'])))
+                    Stock::move($p, 'sale', $i['qty'], ['sale_id' => $sale->id, 'customer_id' => $sale->customer_id, 'unit_cost' => $p->cost,
+                                                        'moved_at' => $sale->invoice_date, 'note' => 'فاتورة بيع #'.$sale->id]);
+            }
             return $sale;
         });
         return redirect()->route('sales.show', $sale)->with('ok', 'تم تسجيل الفاتورة');

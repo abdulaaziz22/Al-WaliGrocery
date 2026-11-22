@@ -41,7 +41,7 @@
       <td class="num">{{ number_format($p->cost, 2) }}</td>
       <td class="num">{{ number_format($p->price, 2) }}</td>
       <td class="num">{{ number_format($p->qty * $p->cost, 2) }}</td>
-      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a><form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form></div></td>
+      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a><a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a><form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form></div></td>
     </tr>
   @empty
     <tr><td colspan="7" class="text-center muted py-4">لا توجد أصناف. استورد ملف إكسل أو أضف أول صنف يدوياً.</td></tr>

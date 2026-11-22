@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\Product;
+use App\Services\Stock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -17,8 +18,9 @@ class ProductController extends Controller
     {
         $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'price' => 'required|numeric|min:0',
                            'qty' => 'nullable|numeric|min:0', 'cost' => 'nullable|numeric|min:0']);
-        $d['qty'] = $d['qty'] ?? 0; $d['cost'] = $d['cost'] ?? 0;
-        Product::create($d);
+        $qty = (float) ($d['qty'] ?? 0); $d['qty'] = 0; $d['cost'] = $d['cost'] ?? 0;
+        $p = Product::create($d);
+        Stock::adjustTo($p, $qty, ['note' => 'إضافة صنف']);
         return back()->with('ok', 'تمت إضافة الصنف');
     }
 
@@ -28,7 +30,9 @@ class ProductController extends Controller
     {
         $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'qty' => 'required|numeric|min:0',
                            'cost' => 'required|numeric|min:0', 'price' => 'required|numeric|min:0']);
+        $newQty = (float) $d['qty']; unset($d['qty']);
         $product->update($d);
+        Stock::adjustTo($product, $newQty, ['note' => 'تعديل يدوي']);
         return redirect()->route('products.index')->with('ok', 'تم حفظ تعديلات الصنف');
     }
 
@@ -52,10 +56,11 @@ class ProductController extends Controller
                 $isNew = ! $p->exists;
                 $unit = trim((string) ($row['unit'] ?? ''));
                 $p->unit = $unit !== '' ? $unit : ($p->unit ?: 'قطعة');
-                $p->qty = $qty; $p->cost = $cost;
+                if ($isNew) $p->qty = 0; $p->cost = $cost;
                 if ($price > 0) $p->price = $price;
                 elseif ($isNew || $p->price <= 0) $p->price = round($cost * (1 + $margin / 100), 2);
                 $p->save();
+                Stock::adjustTo($p, $qty, ['note' => 'استيراد من إكسل']);
                 $isNew ? $new++ : $upd++;
             }
         });
@@ -119,9 +124,10 @@ class ProductController extends Controller
                 if ($cost <= 0 && $total > 0 && $qty > 0) $cost = round($total / $qty, 2);   // الكلفة = الإجمالي ÷ الكمية
 
                 $p->unit = $unit !== '' ? $unit : ($p->unit ?: 'قطعة');
-                $p->qty = $qty; $p->cost = $cost;
+                if ($isNew) $p->qty = 0; $p->cost = $cost;
                 if ($isNew || $p->price <= 0) $p->price = round($cost * (1 + $margin / 100), 2);
                 $p->save();
+                Stock::adjustTo($p, $qty, ['note' => 'إدخال سريع']);
                 $isNew ? $new++ : $upd++;
             }
         });

@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Supplier, Product, Purchase};
+use App\Services\Stock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,10 +36,12 @@ class PurchaseController extends Controller
                 $newQty = $oldQty + $i['qty'];
                 // الكلفة = متوسط مرجّح بين المخزون الحالي والكمية المشتراة
                 $p->cost = $newQty > 0 ? round(($oldQty * $oldCost + $i['qty'] * $i['price']) / $newQty, 2) : $i['price'];
-                $p->qty = (float) $p->qty + $i['qty'];
+                if (! $p->exists) $p->qty = 0;
                 if (! $p->exists) { $p->unit = 'قطعة'; $p->price = $i['price']; }
                 elseif ($p->price <= 0) $p->price = $i['price'];
                 $p->save();
+                Stock::move($p, 'purchase', $i['qty'], ['purchase_id' => $purchase->id, 'supplier_id' => $purchase->supplier_id, 'unit_cost' => $i['price'],
+                                                        'moved_at' => $purchase->invoice_date, 'note' => 'فاتورة شراء #'.$purchase->id]);
                 $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'qty' => $i['qty'], 'cost' => $i['price']]);
             }
             return $purchase;

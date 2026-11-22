@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController};
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController};
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
@@ -22,3 +22,8 @@ Route::get('purchases/{purchase}', [PurchaseController::class, 'show'])->name('p
 Route::get('purchases/{purchase}/pdf', [PurchaseController::class, 'pdf'])->name('purchases.pdf');
 Route::get('supplier-payments/create', [SupplierPaymentController::class, 'create'])->name('supplier-payments.create');
 Route::post('supplier-payments', [SupplierPaymentController::class, 'store'])->name('supplier-payments.store');
+
+Route::get('stock', [StockController::class, 'index'])->name('stock.index');
+Route::get('stock/create', [StockController::class, 'create'])->name('stock.create');
+Route::post('stock', [StockController::class, 'store'])->name('stock.store');
+Route::get('products/{product}/movements', [StockController::class, 'product'])->name('stock.product');

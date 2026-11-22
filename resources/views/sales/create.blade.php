@@ -90,7 +90,7 @@ function move(sug, step){
   items[sug._i].scrollIntoView({ block: 'nearest' });
 }
 function pick(tr, p){
-  tr.querySelector('.pid').value = p.id; tr.querySelector('.nm').value = p.name; tr.querySelector('.p').value = p.price;
+  tr.dataset.avail = p.qty; tr.querySelector('.pid').value = p.id; tr.querySelector('.nm').value = p.name; tr.querySelector('.p').value = p.price;
   close(tr.querySelector('.sug')); const q = tr.querySelector('.q'); q.focus(); q.select(); recalc();
 }
 function addRow(){
@@ -103,7 +103,9 @@ function addRow(){
 }
 function recalc(){
   let t = 0;
-  body.querySelectorAll('tr').forEach(r => { const s = (+r.querySelector('.q').value||0)*(+r.querySelector('.p').value||0); r.querySelector('.sub').textContent = s.toLocaleString('en'); t += s; });
+  body.querySelectorAll('tr').forEach(r => { const s = (+r.querySelector('.q').value||0)*(+r.querySelector('.p').value||0); r.querySelector('.sub').textContent = s.toLocaleString('en'); t += s;
+    const qi = r.querySelector('.q'), av = r.dataset.avail;                       // تنبيه عندما تتجاوز الكمية المتوفر
+    qi.classList.toggle('is-invalid', av !== undefined && +qi.value > +av); qi.title = av !== undefined ? 'المتوفر: ' + (+av).toLocaleString('en') : ''; });
   $('#total').textContent = t.toLocaleString('en');
   const o = cust.selectedOptions[0], info = $('#limitInfo'), box = $('#forceBox');
   if (!o || !o.value) { info.textContent = ''; box.classList.add('d-none'); return; }
@@ -128,7 +130,7 @@ $('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.nm
 body.addEventListener('input', e => {
   if (e.target.classList.contains('nm')) {
     const tr = e.target.closest('tr'), sug = tr.querySelector('.sug');
-    tr.querySelector('.pid').value = '';                       // تغيّر النص فلم يعد مرتبطاً بصنف محدد
+    tr.querySelector('.pid').value = ''; delete tr.dataset.avail;                       // تغيّر النص فلم يعد مرتبطاً بصنف محدد
     e.target.value.trim() ? render(sug, search(e.target.value)) : close(sug);
   }
   recalc();

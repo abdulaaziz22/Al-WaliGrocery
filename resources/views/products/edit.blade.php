@@ -7,7 +7,7 @@
   <div class="row g-3">
     <div class="col-md-6"><label class="form-label">اسم الصنف</label><input name="name" class="form-control" value="{{ old('name', $product->name) }}" required></div>
     <div class="col-md-6"><label class="form-label">الوحدة</label><input name="unit" class="form-control" value="{{ old('unit', $product->unit) }}" required></div>
-    <div class="col-md-4"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="{{ old('qty', $product->qty + 0) }}" required></div>
+    <div class="col-md-4"><label class="form-label">الكمية (التغيير يُسجَّل كحركة تسوية)</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="{{ old('qty', $product->qty + 0) }}" required></div>
     <div class="col-md-4"><label class="form-label">الكلفة</label><input type="number" step="0.01" min="0" name="cost" class="form-control" value="{{ old('cost', $product->cost + 0) }}" required></div>
     <div class="col-md-4"><label class="form-label">سعر البيع</label><input type="number" step="0.01" min="0" name="price" class="form-control" value="{{ old('price', $product->price + 0) }}" required></div>
   </div>
