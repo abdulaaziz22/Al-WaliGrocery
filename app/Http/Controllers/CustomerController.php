@@ -27,7 +27,7 @@ class CustomerController extends Controller
     {
         $rows = collect();
         foreach ($customer->sales()->with('items')->get() as $s)
-            $rows->push(['date' => $s->invoice_date, 'type' => 'sale', 'sale' => $s->id, 'text' => 'فاتورة #'.$s->id.' — '.$s->items->pluck('name')->join('، '), 'debit' => $s->total, 'credit' => 0, 'due' => $s->due_date]);
+            $rows->push(['date' => $s->invoice_date, 'type' => 'sale', 'sale' => $s->id, 'text' => 'فاتورة #'.$s->id.($s->payment_type === 'cash' ? ' (نقدي)' : '').' — '.$s->items->pluck('name')->join('، '), 'debit' => $s->total, 'credit' => 0, 'due' => $s->payment_type === 'cash' ? null : $s->due_date]);
         foreach ($customer->payments as $p)
             $rows->push(['date' => $p->paid_at, 'type' => 'pay', 'payment' => $p->id, 'text' => 'دفعة ('.$p->method.')'.($p->note ? ' — '.$p->note : ''), 'debit' => 0, 'credit' => $p->amount, 'due' => null]);
         $run = 0;

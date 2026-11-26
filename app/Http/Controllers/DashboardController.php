@@ -14,6 +14,7 @@ class DashboardController extends Controller
             'nearLimit' => $customers->filter(fn ($c) => $c->credit_limit > 0 && $c->usage >= 80)->sortByDesc('usage'),
             'count'     => $customers->count(),
             'owed'      => $suppliers->sum->balance,
+            'cash'      => \App\Services\Cashbox::balance(),
             'supOverdue' => $suppliers->filter(fn ($s) => $s->overdue > 0)->sortByDesc('overdue'),
         ]);
     }

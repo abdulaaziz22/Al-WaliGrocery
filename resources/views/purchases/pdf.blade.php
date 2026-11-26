@@ -14,19 +14,24 @@ table{border-collapse:collapse;width:100%}
 @endphp
 <table style="border-bottom:2px solid #1b2a3a;margin-bottom:12px"><tr>
   <td style="width:50%;vertical-align:top;padding-bottom:10px">
-    <div class="muted">فاتورة شراء</div>
+    <div class="muted">{{ $purchase->payment_type === 'cash' ? 'فاتورة شراء نقدي' : 'فاتورة شراء' }}</div>
     <div style="font-size:22pt;font-weight:bold">#{{ $purchase->id }}</div>
   </td>
   <td style="width:50%;vertical-align:top;padding-bottom:10px;text-align:left">
+    @if($supplier)
     <div style="font-size:14pt;font-weight:bold">{{ $supplier->name }}</div>
     @if($supplier->phone)<div dir="ltr" class="muted" style="text-align:left">{{ $supplier->phone }}</div>@endif
     @if($supplier->address)<div class="muted">{{ $supplier->address }}</div>@endif
+    @else
+    <div style="font-size:14pt;font-weight:bold">{{ $purchase->supplier_name ?: 'شراء نقدي' }}</div>
+    <div class="muted">مسجّل في الصندوق</div>
+    @endif
   </td>
 </tr></table>
 
 <table style="margin-bottom:14px"><tr>
   <td style="width:30%"><div class="muted">تاريخ الفاتورة</div><div>{{ $purchase->invoice_date->format('Y-m-d') }}</div></td>
-  <td style="width:30%"><div class="muted">تاريخ الاستحقاق</div><div>{{ $purchase->due_date->format('Y-m-d') }}</div></td>
+  <td style="width:30%">@if($purchase->payment_type === 'cash')<div class="muted">طريقة الدفع</div><div>نقدي (الصندوق)</div>@else<div class="muted">تاريخ الاستحقاق</div><div>{{ $purchase->due_date->format('Y-m-d') }}</div>@endif</td>
   <td>@if($purchase->ref_no)<div class="muted">رقم فاتورة المورد</div><div>{{ $purchase->ref_no }}</div>@endif</td>
 </tr></table>
 
@@ -59,7 +64,9 @@ table{border-collapse:collapse;width:100%}
 
 @if($purchase->notes)<p style="margin-top:12px"><span class="muted">ملاحظات:</span> {{ $purchase->notes }}</p>@endif
 
+@if($supplier)
 <table style="margin-top:20px;border-top:1px solid #d9dfe5"><tr>
   <td style="padding-top:8px"><span class="muted">المستحق للمورد حالياً:</span> <b>{{ number_format($supplier->balance, 2) }} {{ $cur }}</b></td>
 </tr></table>
+@endif
 </body></html>

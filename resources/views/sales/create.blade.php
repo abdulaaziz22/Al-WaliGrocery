@@ -12,14 +12,21 @@
 <h1 class="h4 mb-3">فاتورة بيع آجل</h1>
 <form method="post" action="{{ route('sales.store') }}" class="panel" id="f">
   @csrf
+  <div class="btn-group mb-3" role="group" aria-label="نوع الفاتورة">
+    <input type="radio" class="btn-check" name="payment_type" id="pt_credit" value="credit" @checked(old('payment_type', 'credit') === 'credit')>
+    <label class="btn btn-outline-dark" for="pt_credit">بيع آجل</label>
+    <input type="radio" class="btn-check" name="payment_type" id="pt_cash" value="cash" @checked(old('payment_type') === 'cash')>
+    <label class="btn btn-outline-dark" for="pt_cash">بيع نقدي</label>
+  </div>
   <div class="row g-3">
-    <div class="col-md-5"><label class="form-label">العميل</label>
+    <div class="col-md-5"><label class="form-label" id="custLbl">العميل</label>
       <select name="customer_id" id="cust" class="form-select" required>
         <option value="">اختر العميل</option>
         @foreach($customers as $c)
           <option value="{{ $c->id }}" data-limit="{{ $c->credit_limit }}" data-bal="{{ $c->balance }}" data-days="{{ $c->default_days }}" data-rule="{{ $c->due_rule }}" data-cutoff="{{ $c->cutoff_day ?: 25 }}" @selected(old('customer_id', $selected) == $c->id)>{{ $c->name }}</option>
         @endforeach
-      </select></div>
+      </select>
+      <input name="customer_name" id="custName" class="form-control d-none" placeholder="اسم الزبون (اختياري)" value="{{ old('customer_name') }}" disabled></div>
     <div class="col-md-3"><label class="form-label">تاريخ الفاتورة</label><input type="date" name="invoice_date" id="d1" class="form-control" value="{{ old('invoice_date', now()->toDateString()) }}" required></div>
     <div class="col-md-4"><label class="form-label">تاريخ الاستحقاق</label><input type="date" name="due_date" id="d2" class="form-control" value="{{ old('due_date') }}" required></div>
   </div>
@@ -119,6 +126,7 @@ function recalc(){
     qi.classList.toggle('is-invalid', av !== undefined && +qi.value > +av); qi.title = av !== undefined ? 'المتوفر: ' + (+av).toLocaleString('en') : ''; });
   $('#total').textContent = t.toLocaleString('en');
   const o = cust.selectedOptions[0], info = $('#limitInfo'), box = $('#forceBox');
+  if (isCash()) { info.textContent = 'بيع نقدي: يُسجَّل في الصندوق ولا يدخل في حسابات العملاء.'; info.classList.remove('bad'); box.classList.add('d-none'); return; }
   if (!o || !o.value) { info.textContent = ''; box.classList.add('d-none'); return; }
   const lim = +o.dataset.limit, bal = +o.dataset.bal, after = bal + t;
   info.textContent = `الرصيد الحالي ${bal.toLocaleString('en')}` + (lim > 0 ? ` — السقف ${lim.toLocaleString('en')} — بعد الفاتورة ${after.toLocaleString('en')}` : ' — بلا سقف');
@@ -126,7 +134,9 @@ function recalc(){
   info.classList.toggle('bad', over); box.classList.toggle('d-none', !over);
 }
 const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+const isCash = () => document.getElementById('pt_cash').checked;
 function setDue(){
+  if (isCash()) { $('#d2').value = $('#d1').value; return; }
   const o = cust.selectedOptions[0], v = $('#d1').value; if (!o || !o.value || !v) return;
   const [y, m, dd] = v.split('-').map(Number);
   let due;
@@ -179,6 +189,13 @@ body.addEventListener('focusout', e => { if (e.target.classList.contains('nm')) 
 body.addEventListener('click', e => { if (e.target.classList.contains('del') && body.rows.length > 1) { e.target.closest('tr').remove(); recalc(); } });
 cust.onchange = () => { setDue(); recalc(); };
 $('#d1').onchange = setDue;
-addRow(); if (cust.value && !$('#d2').value) setDue(); recalc();
+function syncType(init){
+  const c = isCash();
+  cust.classList.toggle('d-none', c); cust.disabled = c; cust.required = !c;                     // النقدي: بدون حساب عميل/مورد
+  $('#custName').classList.toggle('d-none', !c); $('#custName').disabled = !c;
+  $('#custLbl').textContent = c ? 'اسم الزبون (اختياري)' : 'العميل';
+  $('#d2').readOnly = c; if (!init || isCash() || !$('#d2').value) setDue(); recalc(); }
+document.querySelectorAll('input[name=payment_type]').forEach(r => r.onchange = () => syncType(false));
+addRow(); if (cust.value && !$('#d2').value) setDue(); recalc(); syncType(true);
 </script>
 @endsection

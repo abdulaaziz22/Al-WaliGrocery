@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController};
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController};
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
@@ -32,3 +32,6 @@ Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('paym
 Route::get('payments/{payment}/pdf', [PaymentController::class, 'pdf'])->name('payments.pdf');
 Route::get('supplier-payments/{supplierPayment}', [SupplierPaymentController::class, 'show'])->name('supplier-payments.show');
 Route::get('supplier-payments/{supplierPayment}/pdf', [SupplierPaymentController::class, 'pdf'])->name('supplier-payments.pdf');
+
+Route::get('cashbox', [CashboxController::class, 'index'])->name('cashbox.index');
+Route::post('cashbox', [CashboxController::class, 'store'])->name('cashbox.store');

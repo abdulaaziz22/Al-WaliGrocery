@@ -5,6 +5,10 @@
   <div class="muted">إجمالي المبالغ المستحقة على {{ $count }} عميل</div>
   <div class="display-6 num {{ $overdue->count() ? 'bad' : '' }}">{{ number_format($totalDebt) }} <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>
 </div>
+<div class="panel mb-4">
+  <div class="muted">رصيد الصندوق</div>
+  <div class="h3 mb-0 num {{ $cash < 0 ? 'bad' : '' }}"><span dir="ltr">{{ number_format($cash, 2) }}</span> <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>
+</div>
 <div class="row g-3">
   <div class="col-lg-7">
     <div class="panel">

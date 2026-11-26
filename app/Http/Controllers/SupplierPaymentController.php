@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Supplier, SupplierPayment};
-use App\Services\Pdf;
+use App\Services\{Cashbox, Pdf};
 use Illuminate\Http\Request;
 
 class SupplierPaymentController extends Controller
@@ -16,6 +16,8 @@ class SupplierPaymentController extends Controller
         $d = $r->validate(['supplier_id' => 'required|exists:suppliers,id', 'paid_at' => 'required|date', 'amount' => 'required|numeric|min:0.01',
                            'method' => 'required|string|max:40', 'note' => 'nullable|string|max:255']);
         $payment = SupplierPayment::create($d);
+        if ($payment->method === 'نقداً')
+            Cashbox::record('supplier_payment', $payment->amount, ['supplier_payment_id' => $payment->id, 'date' => $payment->paid_at, 'party_name' => $payment->supplier->name, 'note' => $payment->note]);
         return redirect()->route('supplier-payments.show', $payment)->with('ok', 'تم تسجيل الدفعة للمورد');
     }
 

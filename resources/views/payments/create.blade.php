@@ -13,7 +13,7 @@
     <div class="col-md-3"><label class="form-label">المبلغ</label><input type="number" step="0.01" min="0.01" name="amount" class="form-control" value="{{ old('amount') }}" required></div>
     <div class="col-md-3"><label class="form-label">التاريخ</label><input type="date" name="paid_at" class="form-control" value="{{ old('paid_at', now()->toDateString()) }}" required></div>
     <div class="col-md-4"><label class="form-label">طريقة الدفع</label>
-      <select name="method" class="form-select"><option>نقداً</option><option>تحويل</option><option>شيك</option></select></div>
+      <select name="method" class="form-select"><option>نقداً</option><option>تحويل</option><option>شيك</option></select><div class="form-text">الدفع النقدي يُضاف إلى الصندوق تلقائياً.</div></div>
     <div class="col-md-8"><label class="form-label">ملاحظة</label><input name="note" class="form-control" value="{{ old('note') }}"></div>
   </div>
   <button class="btn btn-main mt-3">حفظ الدفعة</button>

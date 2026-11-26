@@ -1,7 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Customer, Payment};
-use App\Services\Pdf;
+use App\Services\{Cashbox, Pdf};
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -16,6 +16,8 @@ class PaymentController extends Controller
         $d = $r->validate(['customer_id' => 'required|exists:customers,id', 'paid_at' => 'required|date', 'amount' => 'required|numeric|min:0.01',
                            'method' => 'required|string|max:40', 'note' => 'nullable|string|max:255']);
         $payment = Payment::create($d);
+        if ($payment->method === 'نقداً')
+            Cashbox::record('customer_payment', $payment->amount, ['payment_id' => $payment->id, 'date' => $payment->paid_at, 'party_name' => $payment->customer->name, 'note' => $payment->note]);
         return redirect()->route('payments.show', $payment)->with('ok', 'تم تسجيل الدفعة');
     }
 
