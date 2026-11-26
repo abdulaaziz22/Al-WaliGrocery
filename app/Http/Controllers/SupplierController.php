@@ -28,7 +28,7 @@ class SupplierController extends Controller
         foreach ($supplier->purchases()->with('items')->get() as $s)
             $rows->push(['date' => $s->invoice_date, 'type' => 'purchase', 'purchase' => $s->id, 'text' => 'فاتورة شراء #'.$s->id.' — '.$s->items->pluck('name')->join('، '), 'debit' => $s->total, 'credit' => 0, 'due' => $s->due_date]);
         foreach ($supplier->payments as $p)
-            $rows->push(['date' => $p->paid_at, 'type' => 'pay', 'text' => 'دفعة ('.$p->method.')'.($p->note ? ' — '.$p->note : ''), 'debit' => 0, 'credit' => $p->amount, 'due' => null]);
+            $rows->push(['date' => $p->paid_at, 'type' => 'pay', 'payment' => $p->id, 'text' => 'دفعة ('.$p->method.')'.($p->note ? ' — '.$p->note : ''), 'debit' => 0, 'credit' => $p->amount, 'due' => null]);
         $run = 0;
         $rows = $rows->sortBy(fn ($r) => $r['date']->timestamp)->values()->map(function ($r) use (&$run) {
             $run += $r['debit'] - $r['credit']; $r['balance'] = $run; return $r;

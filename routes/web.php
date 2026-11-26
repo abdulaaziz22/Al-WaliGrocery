@@ -27,3 +27,8 @@ Route::get('stock', [StockController::class, 'index'])->name('stock.index');
 Route::get('stock/create', [StockController::class, 'create'])->name('stock.create');
 Route::post('stock', [StockController::class, 'store'])->name('stock.store');
 Route::get('products/{product}/movements', [StockController::class, 'product'])->name('stock.product');
+
+Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+Route::get('payments/{payment}/pdf', [PaymentController::class, 'pdf'])->name('payments.pdf');
+Route::get('supplier-payments/{supplierPayment}', [SupplierPaymentController::class, 'show'])->name('supplier-payments.show');
+Route::get('supplier-payments/{supplierPayment}/pdf', [SupplierPaymentController::class, 'pdf'])->name('supplier-payments.pdf');

@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Customer, Payment};
+use App\Services\Pdf;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -14,7 +15,25 @@ class PaymentController extends Controller
     {
         $d = $r->validate(['customer_id' => 'required|exists:customers,id', 'paid_at' => 'required|date', 'amount' => 'required|numeric|min:0.01',
                            'method' => 'required|string|max:40', 'note' => 'nullable|string|max:255']);
-        Payment::create($d);
-        return redirect()->route('customers.show', $d['customer_id'])->with('ok', 'تم تسجيل الدفعة');
+        $payment = Payment::create($d);
+        return redirect()->route('payments.show', $payment)->with('ok', 'تم تسجيل الدفعة');
+    }
+
+    public function show(Payment $payment) { return view('payments.show', $this->data($payment)); }
+
+    public function pdf(Payment $payment)
+    {
+        return Pdf::response(view('payments.pdf', $this->data($payment))->render(), 'receipt-'.$payment->id, request()->boolean('dl'));
+    }
+
+    // الرصيد بعد هذه الدفعة (حتى تاريخها): مبيعات حتى التاريخ - دفعات حتى هذه الدفعة
+    private function data(Payment $payment): array
+    {
+        $c = $payment->customer; $day = $payment->paid_at->toDateString();
+        $sales = $c->sales()->whereDate('invoice_date', '<=', $day)->sum('total');
+        $paid = $c->payments()->where(function ($q) use ($day, $payment) {
+            $q->whereDate('paid_at', '<', $day)->orWhere(fn ($w) => $w->whereDate('paid_at', $day)->where('id', '<=', $payment->id));
+        })->sum('amount');
+        return ['payment' => $payment, 'party' => $c, 'balanceAfter' => $sales - $paid];
     }
 }
