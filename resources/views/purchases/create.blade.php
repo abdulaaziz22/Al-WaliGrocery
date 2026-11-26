@@ -26,7 +26,7 @@
   <div id="limitInfo" class="small muted mt-2"></div>
 
   <table class="table align-middle mt-3 edit inv" id="items">
-    <thead><tr><th>الصنف (اكتب حرفاً أو كلمة للبحث)</th><th style="width:110px">الكمية</th><th style="width:130px">سعر الشراء</th><th style="width:130px">الإجمالي</th><th style="width:50px"></th></tr></thead>
+    <thead><tr><th style="width:150px">الباركود</th><th>الصنف (اكتب حرفاً أو كلمة للبحث)</th><th style="width:110px">الكمية</th><th style="width:130px">سعر الشراء</th><th style="width:130px">الإجمالي</th><th style="width:50px"></th></tr></thead>
     <tbody></tbody>
   </table>
   <button type="button" class="btn btn-outline-dark btn-sm" id="add">إضافة بند</button>
@@ -42,6 +42,7 @@
 
 <template id="row">
   <tr>
+    <td><input class="form-control form-control-sm bc" placeholder="امسح أو اكتب الباركود" inputmode="numeric" autocomplete="off"></td>
     <td class="cell">
       <input type="hidden" class="pid">
       <input class="form-control form-control-sm nm" placeholder="ابحث باسم الصنف أو اكتبه" autocomplete="off" required>
@@ -56,7 +57,7 @@
 
 @php
 $productsJs = $products->map(function ($p) {
-    return ['id' => $p->id, 'name' => $p->name, 'unit' => $p->unit, 'price' => (float) $p->cost, 'qty' => (float) $p->qty];
+    return ['id' => $p->id, 'name' => $p->name, 'unit' => $p->unit, 'price' => (float) $p->cost, 'qty' => (float) $p->qty, 'barcode' => $p->barcode];
 })->values();
 @endphp
 <script>
@@ -67,10 +68,10 @@ PRODUCTS.forEach(p => p.n = norm(p.name));
 let n = 0;
 
 function search(q){
+  const raw = q.trim(); if (!raw) return [];
   const w = norm(q).split(/\s+/).filter(Boolean);
-  if (!w.length) return [];
-  return PRODUCTS.filter(p => w.every(x => p.n.includes(x)))
-    .sort((a, b) => (b.n.startsWith(w[0]) - a.n.startsWith(w[0])) || a.name.localeCompare(b.name, 'ar')).slice(0, 8);
+  return PRODUCTS.filter(p => (p.barcode && p.barcode.includes(raw)) || w.every(x => p.n.includes(x)))
+    .sort((a, b) => ((b.barcode === raw) - (a.barcode === raw)) || (b.n.startsWith(w[0]) - a.n.startsWith(w[0])) || a.name.localeCompare(b.name, 'ar')).slice(0, 8);
 }
 function render(sug, list){
   sug.replaceChildren(); sug._i = -1; sug._list = list;
@@ -78,7 +79,7 @@ function render(sug, list){
   list.forEach((p, i) => {
     const d = document.createElement('div'); d.dataset.i = i;
     const a = document.createElement('span'); a.textContent = p.name;
-    const b = document.createElement('small'); b.textContent = `${p.unit} · ${p.price.toLocaleString('en')} · متوفر ${p.qty.toLocaleString('en')}`;
+    const b = document.createElement('small'); b.textContent = `${p.barcode ? p.barcode + ' · ' : ''}${p.unit} · ${p.price.toLocaleString('en')} · متوفر ${p.qty.toLocaleString('en')}`;
     d.append(a, b); sug.appendChild(d);
   });
   sug.classList.remove('d-none');
@@ -90,9 +91,19 @@ function move(sug, step){
   items.forEach((e, i) => e.classList.toggle('on', i === sug._i));
   items[sug._i].scrollIntoView({ block: 'nearest' });
 }
-function pick(tr, p){
-  tr.querySelector('.pid').value = p.id; tr.querySelector('.nm').value = p.name; tr.querySelector('.p').value = p.price;
-  close(tr.querySelector('.sug')); const q = tr.querySelector('.q'); q.focus(); q.select(); recalc();
+function pick(tr, p, noFocus){
+  tr.querySelector('.pid').value = p.id; tr.querySelector('.bc').value = p.barcode || ''; tr.querySelector('.nm').value = p.name; tr.querySelector('.p').value = p.price;
+  close(tr.querySelector('.sug')); const q = tr.querySelector('.q'); if (!noFocus) { q.focus(); q.select(); } recalc();
+}
+const byBarcode = v => { v = (v || '').trim(); return v ? PRODUCTS.find(p => p.barcode && p.barcode === v) : null; };
+// مسح الباركود: الصنف نفسه يزيد كميته، والجديد يُضاف في سطر ثم ينتقل المؤشر لسطر فارغ للمسح التالي
+function scan(tr, hit){
+  const dup = [...body.rows].find(r => r !== tr && r.querySelector('.pid').value == hit.id);
+  if (dup) { const q = dup.querySelector('.q'); q.value = (+q.value || 0) + 1; tr.querySelector('.nm').value = ''; tr.querySelector('.bc').value = ''; close(tr.querySelector('.sug')); recalc(); }
+  else pick(tr, hit, true);
+  let empty = [...body.rows].find(r => !r.querySelector('.nm').value.trim());
+  if (!empty) empty = addRow();
+  empty.querySelector('.bc').focus();
 }
 function addRow(){
   const tr = $('#row').content.firstElementChild.cloneNode(true), i = n++;
@@ -125,22 +136,39 @@ function setDue(){
   $('#d2').value = ymd(due);
 }
 
-$('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.nm').focus(); };
+$('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.bc').focus(); };
 body.addEventListener('input', e => {
+  if (e.target.classList.contains('bc')) { e.target.classList.remove('is-invalid'); e.target.title = ''; return; }
   if (e.target.classList.contains('nm')) {
     const tr = e.target.closest('tr'), sug = tr.querySelector('.sug');
-    tr.querySelector('.pid').value = '';                       // تغيّر النص فلم يعد مرتبطاً بصنف محدد
+    if (tr.querySelector('.pid').value) tr.querySelector('.bc').value = ''; tr.querySelector('.pid').value = '';                       // تغيّر النص فلم يعد مرتبطاً بصنف محدد
     e.target.value.trim() ? render(sug, search(e.target.value)) : close(sug);
   }
   recalc();
 });
 body.addEventListener('keydown', e => {
+  if (e.target.classList.contains('bc')) {                       // خانة الباركود: Enter يجلب الصنف
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const tr = e.target.closest('tr'), v = e.target.value.trim(), hit = byBarcode(v);
+    if (hit) scan(tr, hit);
+    else if (v) { e.target.classList.add('is-invalid'); e.target.title = 'لا يوجد صنف بهذا الباركود'; }
+    else tr.querySelector('.nm').focus();
+    return;
+  }
   if (!e.target.classList.contains('nm')) return;
   const tr = e.target.closest('tr'), sug = tr.querySelector('.sug'), open = !sug.classList.contains('d-none');
+  if (e.key === 'Enter') { const hit = byBarcode(e.target.value); if (hit) { e.preventDefault(); scan(tr, hit); return; } }
   if (e.key === 'ArrowDown') { e.preventDefault(); if (!open && e.target.value.trim()) render(sug, search(e.target.value)); move(sug, 1); }
   else if (e.key === 'ArrowUp' && open) { e.preventDefault(); move(sug, -1); }
   else if (e.key === 'Enter' && open) { e.preventDefault(); const p = (sug._list || [])[sug._i >= 0 ? sug._i : 0]; if (p) pick(tr, p); else close(sug); }
   else if (e.key === 'Escape') close(sug);
+});
+body.addEventListener('change', e => {                           // عند مغادرة الخانة بعد كتابة الباركود
+  if (!e.target.classList.contains('bc')) return;
+  const tr = e.target.closest('tr'), v = e.target.value.trim(), hit = byBarcode(v);
+  if (hit && tr.querySelector('.pid').value != hit.id) pick(tr, hit, true);
+  else if (v && !hit) { e.target.classList.add('is-invalid'); e.target.title = 'لا يوجد صنف بهذا الباركود'; }
 });
 body.addEventListener('mousedown', e => {
   const d = e.target.closest('.sug div[data-i]'); if (!d) return;

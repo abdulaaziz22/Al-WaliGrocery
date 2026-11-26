@@ -39,13 +39,13 @@
 
   <div class="table-responsive">
   <table class="table align-middle items">
-    <thead><tr><th style="width:50px">#</th><th>الصنف</th><th>الكمية</th><th>سعر الشراء</th><th>الإجمالي</th></tr></thead>
+    <thead><tr><th style="width:50px">#</th><th>الصنف</th><th>الباركود</th><th>الكمية</th><th>سعر الشراء</th><th>الإجمالي</th></tr></thead>
     <tbody>
       @foreach($purchase->items as $i => $it)
-      <tr><td class="muted">{{ $i + 1 }}</td><td>{{ $it->name }}</td><td class="num">{{ $fmt($it->qty) }}</td><td class="num">{{ number_format($it->cost, 2) }}</td><td class="num">{{ number_format($it->qty * $it->cost, 2) }}</td></tr>
+      <tr><td class="muted">{{ $i + 1 }}</td><td>{{ $it->name }}</td><td class="num muted">{{ $it->barcode ?: $it->product?->barcode }}</td><td class="num">{{ $fmt($it->qty) }}</td><td class="num">{{ number_format($it->cost, 2) }}</td><td class="num">{{ number_format($it->qty * $it->cost, 2) }}</td></tr>
       @endforeach
     </tbody>
-    <tfoot><tr class="fw-medium fs-5"><td colspan="4">إجمالي الفاتورة</td><td class="num">{{ number_format($purchase->total, 2) }} {{ $cur }}</td></tr></tfoot>
+    <tfoot><tr class="fw-medium fs-5"><td colspan="5">إجمالي الفاتورة</td><td class="num">{{ number_format($purchase->total, 2) }} {{ $cur }}</td></tr></tfoot>
   </table>
   </div>
 

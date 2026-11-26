@@ -10,14 +10,15 @@ class ProductController extends Controller
 {
     public function index(Request $r)
     {
-        $products = Product::when($r->q, fn ($q) => $q->where('name', 'like', "%{$r->q}%"))->orderBy('name')->get();
+        $products = Product::when($r->q, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('barcode', 'like', "%{$r->q}%")))->orderBy('name')->get();
         return view('products.index', compact('products'));
     }
 
     public function store(Request $r)
     {
         $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'price' => 'required|numeric|min:0',
-                           'qty' => 'nullable|numeric|min:0', 'cost' => 'nullable|numeric|min:0']);
+                           'qty' => 'nullable|numeric|min:0', 'cost' => 'nullable|numeric|min:0',
+                           'barcode' => 'nullable|string|max:64|unique:products,barcode'], ['barcode.unique' => 'هذا الباركود مستخدم لصنف آخر']);
         $qty = (float) ($d['qty'] ?? 0); $d['qty'] = 0; $d['cost'] = $d['cost'] ?? 0;
         $p = Product::create($d);
         Stock::adjustTo($p, $qty, ['note' => 'إضافة صنف']);
@@ -29,7 +30,8 @@ class ProductController extends Controller
     public function update(Request $r, Product $product)
     {
         $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'qty' => 'required|numeric|min:0',
-                           'cost' => 'required|numeric|min:0', 'price' => 'required|numeric|min:0']);
+                           'cost' => 'required|numeric|min:0', 'price' => 'required|numeric|min:0',
+                           'barcode' => 'nullable|string|max:64|unique:products,barcode,'.$product->id], ['barcode.unique' => 'هذا الباركود مستخدم لصنف آخر']);
         $newQty = (float) $d['qty']; unset($d['qty']);
         $product->update($d);
         Stock::adjustTo($product, $newQty, ['note' => 'تعديل يدوي']);
@@ -59,6 +61,8 @@ class ProductController extends Controller
                 if ($isNew) $p->qty = 0; $p->cost = $cost;
                 if ($price > 0) $p->price = $price;
                 elseif ($isNew || $p->price <= 0) $p->price = round($cost * (1 + $margin / 100), 2);
+                $bc = isset($map['barcode']) ? $this->barcodeVal($row[$map['barcode']] ?? '') : '';
+                if ($bc !== '' && ! Product::where('barcode', $bc)->where('id', '!=', $p->id ?? 0)->exists()) $p->barcode = $bc;
                 $p->save();
                 Stock::adjustTo($p, $qty, ['note' => 'استيراد من إكسل']);
                 $isNew ? $new++ : $upd++;
@@ -79,13 +83,14 @@ class ProductController extends Controller
 
         $exact = [
             'name'  => ['الصنف', 'اسم الصنف', 'الاصناف', 'البيان', 'المادة', 'اسم المادة'],
+            'barcode' => ['الباركود', 'باركود', 'رمز الصنف', 'الرمز'],
             'unit'  => ['الوحدة'],
             'qty'   => ['الكمية'],
             'cost'  => ['الكلفة', 'التكلفة', 'سعر الشراء', 'سعر التكلفة'],
             'total' => ['الاجمالي', 'المجموع', 'القيمة'],
         ];
         // مطابقة جزئية احتياطية (الإجمالي قبل الكلفة حتى لا يُفهم "إجمالي الكلفة" كلفةً)
-        $like = ['name' => ['صنف', 'بيان', 'مادة'], 'unit' => ['وحد'], 'qty' => ['كمي'], 'total' => ['اجمال', 'مجموع'], 'cost' => ['كلف', 'شراء']];
+        $like = ['barcode' => ['باركود'], 'name' => ['صنف', 'بيان', 'مادة'], 'unit' => ['وحد'], 'qty' => ['كمي'], 'total' => ['اجمال', 'مجموع'], 'cost' => ['كلف', 'شراء']];
 
         $map = []; $heads = []; $start = null;
         foreach (array_slice($rows, 0, 15, true) as $i => $row) {
@@ -126,6 +131,8 @@ class ProductController extends Controller
                 $p->unit = $unit !== '' ? $unit : ($p->unit ?: 'قطعة');
                 if ($isNew) $p->qty = 0; $p->cost = $cost;
                 if ($isNew || $p->price <= 0) $p->price = round($cost * (1 + $margin / 100), 2);
+                $bc = $this->barcodeVal($row['barcode'] ?? '');
+                if ($bc !== '' && ! Product::where('barcode', $bc)->where('id', '!=', $p->id ?? 0)->exists()) $p->barcode = $bc;
                 $p->save();
                 Stock::adjustTo($p, $qty, ['note' => 'إدخال سريع']);
                 $isNew ? $new++ : $upd++;
@@ -137,6 +144,14 @@ class ProductController extends Controller
         $note .= isset($heads['qty']) ? ' | الكمية من «'.$heads['qty'].'»' : ' | تنبيه: لم أجد عمود الكمية';
 
         return redirect()->route('products.index')->with('ok', "تم الاستيراد: $new جديد، $upd محدّث، $skip صف متخطّى".$note);
+    }
+
+    // الباركود القادم من إكسل قد يكون رقماً عشرياً كبيراً (6.28E+12)، فنعيده نصاً كاملاً
+    private function barcodeVal($v): string
+    {
+        if (is_numeric($v) && ! is_string($v)) return sprintf('%.0f', $v);
+        $v = trim((string) $v);
+        return preg_match('/^[0-9.]+E\+?[0-9]+$/i', $v) ? sprintf('%.0f', (float) $v) : $v;
     }
 
     private function norm($s): string

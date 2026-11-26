@@ -2,7 +2,7 @@
 @section('title', 'تسجيل حركة مخزون')
 @section('content')
 @php
-  $pj = $products->map(fn ($p) => ['name' => $p->name, 'qty' => (float) $p->qty, 'unit' => $p->unit])->values();
+  $pj = $products->map(fn ($p) => ['name' => $p->name, 'qty' => (float) $p->qty, 'unit' => $p->unit, 'barcode' => $p->barcode])->values();
   $cur = old('type', $type ?: 'customer_return');
 @endphp
 <h1 class="h4 mb-1">تسجيل حركة مخزون</h1>
@@ -18,7 +18,7 @@
       </select></div>
     <div class="col-md-5"><label class="form-label">الصنف</label>
       <input name="product" id="prod" list="plist" class="form-control" value="{{ old('product', $prefill?->name) }}" autocomplete="off" required>
-      <datalist id="plist">@foreach($products as $p)<option value="{{ $p->name }}">@endforeach</datalist>
+      <datalist id="plist">@foreach($products as $p)<option value="{{ $p->name }}">@if($p->barcode)<option value="{{ $p->barcode }}" label="{{ $p->name }}">@endif@endforeach</datalist>
       <div id="avail" class="form-text"></div></div>
     <div class="col-6 col-md-3"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0.01" name="qty" class="form-control" value="{{ old('qty') }}" required></div>
     <div class="col-6 col-md-3"><label class="form-label">التاريخ</label><input type="date" name="moved_at" class="form-control" value="{{ old('moved_at', now()->toDateString()) }}" required></div>
@@ -41,7 +41,7 @@ function sync(){
   $('#supBox').classList.toggle('d-none', t !== 'supplier_return');
 }
 function hint(){
-  const p = PRODUCTS.find(x => x.name === $('#prod').value.trim());
+  const v = $('#prod').value.trim(), p = PRODUCTS.find(x => x.name === v || (x.barcode && x.barcode === v));
   $('#avail').textContent = p ? `المتوفر حالياً: ${p.qty.toLocaleString('en')} ${p.unit}` : '';
 }
 $('#type').onchange = sync; $('#prod').oninput = hint; sync(); hint();

@@ -58,8 +58,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   table.stack.items td::before{content:none}
   table.stack.items tbody td:nth-child(1){display:none}
   table.stack.items tbody td:nth-child(2){grid-column:1/-1;font-weight:600;margin-bottom:.15rem}
-  table.stack.items tbody td:nth-child(3)::after{content:" ×";color:var(--muted)}
-  table.stack.items tbody td:nth-child(5){text-align:end;font-weight:600}
+  table.stack.items tbody td:nth-child(3){grid-column:1/-1;color:var(--muted);font-size:.8rem;margin-bottom:.15rem}
+  table.stack.items tbody td:nth-child(4)::after{content:" ×";color:var(--muted)}
+  table.stack.items tbody td:nth-child(6){text-align:end;font-weight:600}
   table.stack.items tfoot tr{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}
   table.stack.items tfoot td{padding:0!important;display:block}
   /* بنود الفاتورة والإدخال السريع (تعديل): شبكة من 3 أعمدة */
@@ -71,6 +72,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   table.stack.edit td.sub{align-self:end;font-weight:600;padding-bottom:.35rem!important}
   table.stack.edit.inv td:last-child{grid-column:1/-1}
   table.stack.edit.inv td:last-child::before{content:none}
+  table.stack.edit.inv td.cell{grid-column:1/-1}
 }
 </style>
 </head>

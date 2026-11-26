@@ -34,6 +34,7 @@ table{border-collapse:collapse;width:100%}
   <thead><tr>
     <th style="width:6%;text-align:right">#</th>
     <th style="text-align:right">الصنف</th>
+    <th style="width:17%;text-align:right">الباركود</th>
     <th style="width:12%;text-align:center">الكمية</th>
     <th style="width:18%;text-align:left">السعر</th>
     <th style="width:20%;text-align:left">الإجمالي</th>
@@ -43,13 +44,14 @@ table{border-collapse:collapse;width:100%}
     <tr>
       <td style="color:#5d6b79">{{ $i + 1 }}</td>
       <td>{{ $it->name }}</td>
+      <td style="text-align:right;font-size:9pt;color:#5d6b79">{{ $it->barcode ?: $it->product?->barcode }}</td>
       <td style="text-align:center">{{ $fmt($it->qty) }}</td>
       <td style="text-align:left">{{ number_format($it->price, 2) }}</td>
       <td style="text-align:left">{{ number_format($it->qty * $it->price, 2) }}</td>
     </tr>
   @endforeach
     <tr>
-      <td colspan="4" style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;padding-top:10px">إجمالي الفاتورة</td>
+      <td colspan="5" style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;padding-top:10px">إجمالي الفاتورة</td>
       <td style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;text-align:left;padding-top:10px">{{ number_format($sale->total, 2) }} {{ $cur }}</td>
     </tr>
   </tbody>

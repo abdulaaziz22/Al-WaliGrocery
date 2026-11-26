@@ -7,7 +7,7 @@
 <form method="post" action="{{ route('products.import') }}" enctype="multipart/form-data" class="panel mb-3">
   @csrf
   <h2 class="h6">استيراد من ملف إكسل</h2>
-  <p class="muted small mb-2">الأعمدة المطلوبة: الصنف، الوحدة، الكمية، الكلفة. عمود الإجمالي يُحسب تلقائياً. الصنف الموجود بنفس الاسم تتحدّث كميته وكلفته.</p>
+  <p class="muted small mb-2">الأعمدة المطلوبة: الصنف، الوحدة، الكمية، الكلفة، وعمود اختياري: الباركود. عمود الإجمالي يُحسب تلقائياً. الصنف الموجود بنفس الاسم تتحدّث كميته وكلفته.</p>
   <div class="row g-2 align-items-end">
     <div class="col-md-6"><label class="form-label">الملف</label><input type="file" name="file" accept=".xlsx,.xls,.csv" class="form-control" required></div>
     <div class="col-md-3"><label class="form-label">هامش الربح للأصناف الجديدة %</label><input type="number" name="margin" min="0" step="0.1" value="0" class="form-control"></div>
@@ -20,23 +20,24 @@
   @csrf
   <div class="row g-2 align-items-end">
     <div class="col-md-3"><label class="form-label">اسم الصنف</label><input name="name" class="form-control" required></div>
-    <div class="col-md-2"><label class="form-label">الوحدة</label><input name="unit" class="form-control" value="قطعة" required></div>
-    <div class="col-md-2"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="0"></div>
+    <div class="col-md-2"><label class="form-label">الباركود</label><input name="barcode" class="form-control" inputmode="numeric" autocomplete="off"></div>
+    <div class="col-md-1"><label class="form-label">الوحدة</label><input name="unit" class="form-control" value="قطعة" required></div>
+    <div class="col-md-1"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="0"></div>
     <div class="col-md-2"><label class="form-label">الكلفة</label><input type="number" step="0.01" min="0" name="cost" class="form-control" value="0"></div>
     <div class="col-md-2"><label class="form-label">سعر البيع</label><input type="number" step="0.01" min="0" name="price" class="form-control" required></div>
     <div class="col-md-1"><button class="btn btn-main w-100">إضافة</button></div>
   </div>
 </form>
 
-<form class="mb-3"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="ابحث باسم الصنف"></form>
+<form class="mb-3"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="ابحث باسم الصنف أو الباركود"></form>
 
 <div class="panel p-0 table-responsive">
 <table class="table align-middle mb-0">
-  <thead><tr><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>الكلفة</th><th>سعر البيع</th><th>إجمالي الكلفة</th><th></th></tr></thead>
+  <thead><tr><th>الصنف</th><th>الباركود</th><th>الوحدة</th><th>الكمية</th><th>الكلفة</th><th>سعر البيع</th><th>إجمالي الكلفة</th><th></th></tr></thead>
   <tbody>
   @forelse($products as $p)
     <tr>
-      <td>{{ $p->name }}</td><td>{{ $p->unit }}</td>
+      <td>{{ $p->name }}</td><td class="num">{{ $p->barcode }}</td><td>{{ $p->unit }}</td>
       <td class="num">{{ rtrim(rtrim(number_format($p->qty, 2), '0'), '.') }}</td>
       <td class="num">{{ number_format($p->cost, 2) }}</td>
       <td class="num">{{ number_format($p->price, 2) }}</td>
@@ -44,11 +45,11 @@
       <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a><a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a><form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form></div></td>
     </tr>
   @empty
-    <tr><td colspan="7" class="text-center muted py-4">لا توجد أصناف. استورد ملف إكسل أو أضف أول صنف يدوياً.</td></tr>
+    <tr><td colspan="8" class="text-center muted py-4">لا توجد أصناف. استورد ملف إكسل أو أضف أول صنف يدوياً.</td></tr>
   @endforelse
   </tbody>
   @if($products->count())
-  <tfoot><tr class="fw-medium"><td colspan="5">إجمالي قيمة البضاعة بالكلفة</td><td class="num">{{ number_format($products->sum(fn ($p) => $p->qty * $p->cost), 2) }} {{ $cur }}</td><td></td></tr></tfoot>
+  <tfoot><tr class="fw-medium"><td colspan="6">إجمالي قيمة البضاعة بالكلفة</td><td class="num">{{ number_format($products->sum(fn ($p) => $p->qty * $p->cost), 2) }} {{ $cur }}</td><td></td></tr></tfoot>
   @endif
 </table>
 </div>

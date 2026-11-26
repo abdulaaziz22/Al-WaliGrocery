@@ -42,7 +42,7 @@ class PurchaseController extends Controller
                 $p->save();
                 Stock::move($p, 'purchase', $i['qty'], ['purchase_id' => $purchase->id, 'supplier_id' => $purchase->supplier_id, 'unit_cost' => $i['price'],
                                                         'moved_at' => $purchase->invoice_date, 'note' => 'فاتورة شراء #'.$purchase->id]);
-                $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'qty' => $i['qty'], 'cost' => $i['price']]);
+                $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'barcode' => $p->barcode, 'qty' => $i['qty'], 'cost' => $i['price']]);
             }
             return $purchase;
         });
@@ -51,14 +51,14 @@ class PurchaseController extends Controller
 
     public function show(Purchase $purchase)
     {
-        $purchase->load('items');
+        $purchase->load('items.product');
         $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($purchase->supplier_id);
         return view('purchases.show', compact('purchase', 'supplier'));
     }
 
     public function pdf(Purchase $purchase)
     {
-        $purchase->load('items');
+        $purchase->load('items.product');
         $supplier = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($purchase->supplier_id);
         $html = view('purchases.pdf', ['purchase' => $purchase, 'supplier' => $supplier])->render();
 

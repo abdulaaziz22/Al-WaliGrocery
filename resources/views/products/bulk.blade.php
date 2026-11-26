@@ -10,7 +10,7 @@
   @csrf
   <div class="table-responsive">
     <table class="table table-sm align-middle edit" id="g">
-      <thead><tr><th>الصنف</th><th style="width:110px">الوحدة</th><th style="width:100px">الكمية</th><th style="width:110px">الكلفة</th><th style="width:120px">الإجمالي</th><th style="width:120px">سعر البيع (اختياري)</th></tr></thead>
+      <thead><tr><th>الصنف</th><th style="width:110px">الوحدة</th><th style="width:100px">الكمية</th><th style="width:110px">الكلفة</th><th style="width:120px">الإجمالي</th><th style="width:120px">سعر البيع (اختياري)</th><th style="width:150px">الباركود (اختياري)</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
@@ -22,7 +22,7 @@
 </form>
 
 <script>
-const keys = ['name','unit','qty','cost','total','price'], body = document.querySelector('#g tbody');
+const keys = ['name','unit','qty','cost','total','price','barcode'], body = document.querySelector('#g tbody');
 let n = 0;
 const clean = v => { const x = parseFloat((v || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٬,]/g, '').replace('٫', '.')); return isNaN(x) ? '' : x; };
 function addRows(k){
@@ -30,8 +30,8 @@ function addRows(k){
     const tr = document.createElement('tr'), i = n++;
     keys.forEach((key, c) => {
       const td = document.createElement('td'), el = document.createElement('input');
-      el.className = 'form-control form-control-sm' + (c >= 2 ? ' num' : ''); el.name = `rows[${i}][${key}]`; el.dataset.c = c; el.autocomplete = 'off';
-      if (c >= 2) { el.type = 'number'; el.step = '0.01'; el.min = '0'; }
+      el.className = 'form-control form-control-sm' + (c >= 2 && c <= 5 ? ' num' : ''); el.name = `rows[${i}][${key}]`; el.dataset.c = c; el.autocomplete = 'off';
+      if (c >= 2 && c <= 5) { el.type = 'number'; el.step = '0.01'; el.min = '0'; }
       if (c === 1) el.placeholder = 'قطعة';
       td.appendChild(el); tr.appendChild(td);
     });
@@ -62,7 +62,7 @@ body.addEventListener('paste', e => {
     const tr = body.rows[r0 + li];
     line.split('\t').forEach((v, ci) => {
       const c = c0 + ci; if (c >= keys.length) return;
-      cell(tr, c).value = c >= 2 ? clean(v) : v.trim();
+      cell(tr, c).value = (c >= 2 && c <= 5) ? clean(v) : v.trim();
     });
     recalc(tr, cell(tr, 3).value ? 3 : 4);
   });

@@ -28,8 +28,9 @@ class SaleController extends Controller
         $sale = DB::transaction(function () use ($d, $total) {
             $sale = Sale::create(collect($d)->only(['customer_id', 'invoice_date', 'due_date', 'notes'])->all() + ['total' => $total]);
             foreach ($d['items'] as $i) {
-                $sale->items()->create($i);
-                if (! empty($i['product_id']) && ($p = Product::find($i['product_id'])))
+                $p = ! empty($i['product_id']) ? Product::find($i['product_id']) : null;
+                $sale->items()->create($i + ['barcode' => $p?->barcode]);
+                if ($p)
                     Stock::move($p, 'sale', $i['qty'], ['sale_id' => $sale->id, 'customer_id' => $sale->customer_id, 'unit_cost' => $p->cost,
                                                         'moved_at' => $sale->invoice_date, 'note' => 'فاتورة بيع #'.$sale->id]);
             }
@@ -40,14 +41,14 @@ class SaleController extends Controller
 
     public function show(Sale $sale)
     {
-        $sale->load('items');
+        $sale->load('items.product');
         $customer = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($sale->customer_id);
         return view('sales.show', compact('sale', 'customer'));
     }
 
     public function pdf(Sale $sale)
     {
-        $sale->load('items');
+        $sale->load('items.product');
         $customer = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($sale->customer_id);
         $html = view('sales.pdf', ['sale' => $sale, 'customer' => $customer])->render();
 

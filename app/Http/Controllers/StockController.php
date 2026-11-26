@@ -44,7 +44,8 @@ class StockController extends Controller
             'moved_at' => 'required|date', 'customer_id' => 'nullable|exists:customers,id', 'supplier_id' => 'nullable|exists:suppliers,id',
             'note' => 'nullable|string|max:255',
         ]);
-        $p = Product::where('name', trim($d['product']))->first();
+        $key = trim($d['product']);
+        $p = Product::where('name', $key)->orWhere('barcode', $key)->first();
         if (! $p) return back()->withInput()->withErrors(['product' => 'الصنف غير موجود في قائمة البضاعة. اخترته من القائمة المقترحة.']);
 
         if (StockMovement::TYPES[$d['type']]['sign'] < 0 && $d['qty'] > (float) $p->qty)
