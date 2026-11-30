@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController};
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController};
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
@@ -35,3 +35,25 @@ Route::get('supplier-payments/{supplierPayment}/pdf', [SupplierPaymentController
 
 Route::get('cashbox', [CashboxController::class, 'index'])->name('cashbox.index');
 Route::post('cashbox', [CashboxController::class, 'store'])->name('cashbox.store');
+
+// المستندات الملغاة تبقى قابلة للفتح (للسجل) رغم إخفائها من الأرصدة
+Route::bind('sale', fn ($v) => \App\Models\Sale::withoutGlobalScopes()->findOrFail($v));
+Route::bind('purchase', fn ($v) => \App\Models\Purchase::withoutGlobalScopes()->findOrFail($v));
+Route::bind('payment', fn ($v) => \App\Models\Payment::withoutGlobalScopes()->findOrFail($v));
+Route::bind('supplierPayment', fn ($v) => \App\Models\SupplierPayment::withoutGlobalScopes()->findOrFail($v));
+
+Route::get('sales/{sale}/edit', [SaleController::class, 'edit'])->name('sales.edit');
+Route::put('sales/{sale}', [SaleController::class, 'update'])->name('sales.update');
+Route::post('sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
+Route::get('purchases/{purchase}/edit', [PurchaseController::class, 'edit'])->name('purchases.edit');
+Route::put('purchases/{purchase}', [PurchaseController::class, 'update'])->name('purchases.update');
+Route::post('purchases/{purchase}/void', [PurchaseController::class, 'void'])->name('purchases.void');
+Route::get('payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
+Route::put('payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
+Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->name('payments.void');
+Route::get('supplier-payments/{supplierPayment}/edit', [SupplierPaymentController::class, 'edit'])->name('supplier-payments.edit');
+Route::put('supplier-payments/{supplierPayment}', [SupplierPaymentController::class, 'update'])->name('supplier-payments.update');
+Route::post('supplier-payments/{supplierPayment}/void', [SupplierPaymentController::class, 'void'])->name('supplier-payments.void');
+Route::post('cashbox/{cashTransaction}/void', [CashboxController::class, 'void'])->name('cashbox.void');
+
+Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');

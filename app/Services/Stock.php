@@ -17,7 +17,7 @@ class Stock
             'product_id' => $p->id, 'product_name' => $p->name, 'type' => $type, 'qty' => $change, 'balance_after' => $new,
             'unit_cost' => $o['unit_cost'] ?? null, 'moved_at' => Carbon::parse($o['moved_at'] ?? today())->toDateString(),
             'sale_id' => $o['sale_id'] ?? null, 'purchase_id' => $o['purchase_id'] ?? null,
-            'customer_id' => $o['customer_id'] ?? null, 'supplier_id' => $o['supplier_id'] ?? null, 'note' => $o['note'] ?? null,
+            'customer_id' => $o['customer_id'] ?? null, 'supplier_id' => $o['supplier_id'] ?? null, 'reverses_id' => $o['reverses_id'] ?? null, 'note' => $o['note'] ?? null,
         ]);
     }
 

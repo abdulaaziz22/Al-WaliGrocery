@@ -7,6 +7,7 @@
 .amount-box{background:var(--bg);border-radius:8px;padding:1rem 1.25rem}
 </style>
 @php $cur = config('app.currency', 'ر.س'); @endphp
+@include('partials.doc-actions', ['doc' => $payment, 'editRoute' => route('supplier-payments.edit', $payment), 'voidRoute' => route('supplier-payments.void', $payment), 'what' => 'السند', 'confirm' => 'إلغاء هذا السند؟ سيُعاد المبلغ إلى مستحق المورد ويُعكس قيد الصندوق.'])
 <div class="d-flex flex-wrap gap-2 mb-3 noprint">
   <button onclick="window.print()" class="btn btn-main">طباعة</button>
   <button type="button" id="pdfShare" class="btn btn-outline-dark">مشاركة PDF</button>

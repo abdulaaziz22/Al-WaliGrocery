@@ -86,6 +86,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">البضاعة</a>
   <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'on' : '' }}">حركة المخزون</a>
   <a href="{{ route('cashbox.index') }}" class="{{ request()->routeIs('cashbox.*') ? 'on' : '' }}">الصندوق</a>
+  <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'on' : '' }}">الفواتير</a>
   <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
   <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.*') ? 'on' : '' }}">تسجيل دفعة</a>
   <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">

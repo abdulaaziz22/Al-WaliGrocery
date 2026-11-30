@@ -1,7 +1,8 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Supplier, SupplierPayment};
-use App\Services\{Cashbox, Pdf};
+use App\Services\{Cashbox, Pdf, Reverse};
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
 class SupplierPaymentController extends Controller
@@ -37,5 +38,37 @@ class SupplierPaymentController extends Controller
             $q->whereDate('paid_at', '<', $day)->orWhere(fn ($w) => $w->whereDate('paid_at', $day)->where('id', '<=', $payment->id));
         })->sum('amount');
         return ['payment' => $payment, 'party' => $s, 'balanceAfter' => $purchases - $paid];
+    }
+
+    public function edit(SupplierPayment $supplierPayment)
+    {
+        abort_if($supplierPayment->isVoided(), 403, 'السند ملغى ولا يمكن تعديله.');
+        return view('supplier-payments.edit', ['payment' => $supplierPayment, 'party' => $supplierPayment->supplier]);
+    }
+
+    public function update(Request $r, SupplierPayment $supplierPayment)
+    {
+        abort_if($supplierPayment->isVoided(), 403, 'السند ملغى ولا يمكن تعديله.');
+        $d = $r->validate(['paid_at' => 'required|date', 'amount' => 'required|numeric|min:0.01', 'method' => 'required|string|max:40', 'note' => 'nullable|string|max:255']);
+        DB::transaction(function () use ($supplierPayment, $d) {
+            Reverse::cash('supplier_payment_id', $supplierPayment->id, 'تعديل سند صرف #'.$supplierPayment->id);
+            $supplierPayment->update($d);
+            $supplierPayment->forceFill(['edited_at' => now()])->save();
+            if ($supplierPayment->method === 'نقداً')
+                Cashbox::record('supplier_payment', $supplierPayment->amount, ['supplier_payment_id' => $supplierPayment->id, 'date' => $supplierPayment->paid_at,
+                    'party_name' => $supplierPayment->supplier->name, 'note' => $supplierPayment->note]);
+        });
+        return redirect()->route('supplier-payments.show', $supplierPayment)->with('ok', 'تم تعديل السند');
+    }
+
+    public function void(Request $r, SupplierPayment $supplierPayment)
+    {
+        abort_if($supplierPayment->isVoided(), 403, 'السند ملغى مسبقاً.');
+        $reason = $r->validate(['reason' => 'nullable|string|max:255'])['reason'] ?? null;
+        DB::transaction(function () use ($supplierPayment, $reason) {
+            Reverse::cash('supplier_payment_id', $supplierPayment->id, 'إلغاء سند صرف #'.$supplierPayment->id);
+            $supplierPayment->forceFill(['voided_at' => now(), 'void_reason' => $reason])->save();
+        });
+        return redirect()->route('supplier-payments.show', $supplierPayment)->with('ok', 'تم إلغاء السند وعكس أثره على حساب المورد والصندوق');
     }
 }

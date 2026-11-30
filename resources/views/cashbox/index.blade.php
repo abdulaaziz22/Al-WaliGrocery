@@ -45,9 +45,9 @@
   <thead><tr><th>التاريخ</th><th>الحركة</th><th>المبلغ</th><th>الرصيد بعد</th><th>التفاصيل</th><th>ملاحظة</th></tr></thead>
   <tbody>
   @forelse($rows as $t)
-    <tr>
+    <tr class="{{ $t->voided_at ? 'opacity-50' : '' }}">
       <td class="num">{{ $t->tx_date->format('Y-m-d') }}</td>
-      <td><span class="badge {{ $t->amount > 0 ? 'text-bg-success' : 'text-bg-danger' }}">{{ $types[$t->type]['label'] ?? $t->type }}</span></td>
+      <td><span class="badge {{ $t->amount > 0 ? 'text-bg-success' : 'text-bg-danger' }}">{{ $types[$t->type]['label'] ?? $t->type }}</span>@if($t->voided_at) <span class="badge text-bg-secondary">ملغاة</span>@endif</td>
       <td class="num fw-medium {{ $t->amount > 0 ? 'okc' : 'bad' }}"><span dir="ltr">{{ $t->amount > 0 ? '+' : '' }}{{ $f($t->amount) }}</span></td>
       <td class="num"><span dir="ltr">{{ $f($t->balance_after) }}</span></td>
       <td>
@@ -57,7 +57,11 @@
         @elseif($t->supplier_payment_id)<a href="{{ route('supplier-payments.show', $t->supplier_payment_id) }}" class="text-decoration-none">سند صرف #{{ $t->supplier_payment_id }}</a>@endif
         @if($t->party_name)<div class="muted small">{{ $t->party_name }}</div>@endif
       </td>
-      <td class="muted">{{ $t->note }}</td>
+      <td class="muted">{{ $t->note }}
+        @if(in_array($t->type, ['deposit', 'withdrawal']) && ! $t->voided_at)
+          <form method="post" action="{{ route('cashbox.void', $t) }}" class="d-inline" onsubmit="return confirm('إلغاء هذه الحركة؟ سيُسجَّل قيد عكسي في الصندوق.')">@csrf<button class="btn btn-sm btn-outline-danger">إلغاء</button></form>
+        @endif
+      </td>
     </tr>
   @empty
     <tr><td colspan="6" class="text-center muted py-4">لا توجد حركات في الصندوق بعد. ابدأ بتسجيل رصيد افتتاحي.</td></tr>
