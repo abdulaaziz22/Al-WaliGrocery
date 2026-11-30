@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('content')
-<h1 class="h4 mb-4">الرئيسية</h1>
+<h1 class="h4 mb-2">الرئيسية</h1>
+<div class="small mb-4 {{ ! $lastBackup || $lastBackup->lt(now()->subDays(2)) ? 'bad' : 'muted' }}">آخر نسخة احتياطية: {{ $lastBackup ? $lastBackup->format('Y-m-d H:i') : 'لا توجد' }} — <a href="{{ route('backups.index') }}">إدارة النسخ</a></div>
 <div class="panel mb-4">
   <div class="muted">إجمالي المبالغ المستحقة على {{ $count }} عميل</div>
   <div class="display-6 num {{ $overdue->count() ? 'bad' : '' }}">{{ number_format($totalDebt) }} <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>

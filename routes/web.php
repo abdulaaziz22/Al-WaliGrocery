@@ -1,6 +1,6 @@
 <?php
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController};
+use App\Http\Controllers\{DashboardController, CustomerController, ProductController, SaleController, PaymentController, SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController};
 
 Route::get('/', DashboardController::class)->name('dashboard');
 Route::resource('customers', CustomerController::class)->except(['destroy']);
@@ -57,3 +57,10 @@ Route::post('supplier-payments/{supplierPayment}/void', [SupplierPaymentControll
 Route::post('cashbox/{cashTransaction}/void', [CashboxController::class, 'void'])->name('cashbox.void');
 
 Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+
+Route::get('backups', [BackupController::class, 'index'])->name('backups.index');
+Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
+Route::post('backups/restore-upload', [BackupController::class, 'restoreUpload'])->name('backups.restoreUpload');
+Route::get('backups/{file}/download', [BackupController::class, 'download'])->name('backups.download')->where('file', '[A-Za-z0-9_.\-]+');
+Route::post('backups/{file}/restore', [BackupController::class, 'restore'])->name('backups.restore')->where('file', '[A-Za-z0-9_.\-]+');
+Route::delete('backups/{file}', [BackupController::class, 'destroy'])->name('backups.destroy')->where('file', '[A-Za-z0-9_.\-]+');

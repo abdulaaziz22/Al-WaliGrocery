@@ -6,6 +6,7 @@ class DashboardController extends Controller
 {
     public function __invoke()
     {
+        try { \App\Services\Backup::autoIfDue(); } catch (\Throwable $e) { report($e); }      // نسخة تلقائية يومية
         $customers = Customer::withSum('sales', 'total')->withSum('payments', 'amount')->get();
         $suppliers = Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->get();
         return view('dashboard', [
@@ -15,6 +16,7 @@ class DashboardController extends Controller
             'count'     => $customers->count(),
             'owed'      => $suppliers->sum->balance,
             'cash'      => \App\Services\Cashbox::balance(),
+            'lastBackup' => \App\Services\Backup::lastTime(),
             'supOverdue' => $suppliers->filter(fn ($s) => $s->overdue > 0)->sortByDesc('overdue'),
         ]);
     }
