@@ -50,7 +50,7 @@
 
 <div class="panel p-0 table-responsive">
 <table class="table align-middle mb-0">
-  <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>{{ $sales ? 'العميل' : 'المورد' }}</th><th>النوع</th><th>الاستحقاق</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+  <thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>{{ $sales ? 'العميل' : 'المورد' }}</th><th>النوع</th><th>الاستحقاق</th><th>المبلغ</th><th>{{ $sales ? 'البائع' : 'المسجِّل' }}</th><th>الحالة</th></tr></thead>
   <tbody>
   @forelse($invoices as $inv)
     @php
@@ -68,10 +68,11 @@
       <td><span class="badge {{ $inv->payment_type === 'cash' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $inv->payment_type === 'cash' ? 'نقدي' : 'آجل' }}</span></td>
       <td class="num {{ $inv->payment_type === 'credit' && ! $inv->voided_at && $inv->due_date->isPast() ? 'warn' : 'muted' }}">{{ $inv->payment_type === 'credit' ? $inv->due_date->format('Y-m-d') : '' }}</td>
       <td class="num fw-medium">{{ $f($inv->total) }}</td>
+      <td class="muted">{{ $inv->user?->name ?? '—' }}</td>
       <td>@if($inv->voided_at)<span class="badge text-bg-danger">ملغاة</span>@elseif($inv->edited_at)<span class="badge text-bg-light border">معدّلة</span>@else<span class="muted small">سارية</span>@endif</td>
     </tr>
   @empty
-    <tr><td colspan="7" class="text-center muted py-4">لا توجد فواتير مطابقة.</td></tr>
+    <tr><td colspan="8" class="text-center muted py-4">لا توجد فواتير مطابقة.</td></tr>
   @endforelse
   </tbody>
 </table>

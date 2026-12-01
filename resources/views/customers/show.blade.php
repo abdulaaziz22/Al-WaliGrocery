@@ -9,9 +9,9 @@
     <div class="muted small">الاستحقاق: {{ ($customer->due_rule ?? 'month_end') === 'days' ? $customer->default_days.' يوم من تاريخ الفاتورة' : 'نهاية الشهر (الفواتير بعد يوم '.($customer->cutoff_day ?: 25).' تُرحَّل لنهاية الشهر التالي)' }}</div>
   </div>
   <div class="d-flex gap-2">
-    <a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-main">فاتورة جديدة</a>
-    <a href="{{ route('payments.create', ['customer' => $customer->id]) }}" class="btn btn-outline-dark">تسجيل دفعة</a>
-    <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary">تعديل</a>
+    @if(auth()->user()->hasPerm('sales'))<a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-main">فاتورة جديدة</a>
+    <a href="{{ route('payments.create', ['customer' => $customer->id]) }}" class="btn btn-outline-dark">تسجيل دفعة</a>@endif
+    @if(auth()->user()->hasPerm('manage_people'))<a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary">تعديل</a>@endif
   </div>
 </div>
 <div class="panel mb-3">

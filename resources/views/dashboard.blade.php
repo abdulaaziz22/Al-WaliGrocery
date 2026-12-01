@@ -1,15 +1,19 @@
 @extends('layouts.app')
 @section('content')
 <h1 class="h4 mb-2">الرئيسية</h1>
+@if($canBackup)
 <div class="small mb-4 {{ ! $lastBackup || $lastBackup->lt(now()->subDays(2)) ? 'bad' : 'muted' }}">آخر نسخة احتياطية: {{ $lastBackup ? $lastBackup->format('Y-m-d H:i') : 'لا توجد' }} — <a href="{{ route('backups.index') }}">إدارة النسخ</a></div>
+@endif
 <div class="panel mb-4">
   <div class="muted">إجمالي المبالغ المستحقة على {{ $count }} عميل</div>
   <div class="display-6 num {{ $overdue->count() ? 'bad' : '' }}">{{ number_format($totalDebt) }} <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>
 </div>
+@if($canCash)
 <div class="panel mb-4">
   <div class="muted">رصيد الصندوق</div>
   <div class="h3 mb-0 num {{ $cash < 0 ? 'bad' : '' }}"><span dir="ltr">{{ number_format($cash, 2) }}</span> <small class="fs-6 muted">{{ config('app.currency', 'ر.س') }}</small></div>
 </div>
+@endif
 <div class="row g-3">
   <div class="col-lg-7">
     <div class="panel">
@@ -38,6 +42,7 @@
   </div>
 </div>
 
+@if($canPur)
 <h2 class="h6 muted mt-4 mb-2">الموردون</h2>
 <div class="row g-3">
   <div class="col-lg-5">
@@ -57,4 +62,5 @@
     </div>
   </div>
 </div>
+@endif
 @endsection

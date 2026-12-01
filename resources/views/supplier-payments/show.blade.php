@@ -7,7 +7,7 @@
 .amount-box{background:var(--bg);border-radius:8px;padding:1rem 1.25rem}
 </style>
 @php $cur = config('app.currency', 'ر.س'); @endphp
-@include('partials.doc-actions', ['doc' => $payment, 'editRoute' => route('supplier-payments.edit', $payment), 'voidRoute' => route('supplier-payments.void', $payment), 'what' => 'السند', 'confirm' => 'إلغاء هذا السند؟ سيُعاد المبلغ إلى مستحق المورد ويُعكس قيد الصندوق.'])
+@include('partials.doc-actions', ['doc' => $payment, 'editRoute' => route('supplier-payments.edit', $payment), 'voidRoute' => route('supplier-payments.void', $payment), 'module' => 'purchases', 'what' => 'السند', 'confirm' => 'إلغاء هذا السند؟ سيُعاد المبلغ إلى مستحق المورد ويُعكس قيد الصندوق.'])
 <div class="d-flex flex-wrap gap-2 mb-3 noprint">
   <button onclick="window.print()" class="btn btn-main">طباعة</button>
   <button type="button" id="pdfShare" class="btn btn-outline-dark">مشاركة PDF</button>
@@ -24,6 +24,7 @@
     <div class="col-md-6"><div class="muted small">المورد</div><div class="fs-5 fw-medium">{{ $party->name }}</div>
       @if($party->phone)<div class="muted num" dir="ltr" style="text-align:right">{{ $party->phone }}</div>@endif</div>
     <div class="col-md-6"><div class="muted small">طريقة الدفع</div><div>{{ $payment->method }}</div></div>
+    <div class="col-md-6"><div class="muted small">سجّله</div><div>{{ $payment->user?->name ?? '—' }}</div></div>
   </div>
   <div class="amount-box">
     <div class="muted small">المبلغ</div>

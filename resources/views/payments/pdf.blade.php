@@ -17,6 +17,7 @@ table{border-collapse:collapse;width:100%}
 <table>
   <tr class="row"><td class="muted" style="width:28%">العميل</td><td style="font-size:13pt;font-weight:bold">{{ $party->name }}@if($party->phone)<div dir="ltr" class="muted" style="text-align:right">{{ $party->phone }}</div>@endif</td></tr>
   <tr class="row"><td class="muted">طريقة الدفع</td><td>{{ $payment->method }}</td></tr>
+  <tr class="row"><td class="muted">المستلم</td><td>{{ $payment->user?->name ?? '—' }}</td></tr>
   @if($payment->note)<tr class="row"><td class="muted">ملاحظة</td><td>{{ $payment->note }}</td></tr>@endif
 </table>
 

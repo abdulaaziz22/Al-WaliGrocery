@@ -5,10 +5,10 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h1 class="h4 mb-0">{{ $product->name }}</h1>
-    <div class="muted small">الوحدة: {{ $product->unit }} — الكلفة: {{ number_format($product->cost, 2) }}@if($product->barcode) — الباركود: {{ $product->barcode }}@endif</div>
+    <div class="muted small">الوحدة: {{ $product->unit }} @if(auth()->user()->hasPerm('view_costs')) — الكلفة: {{ number_format($product->cost, 2) }}@endif@if($product->barcode) — الباركود: {{ $product->barcode }}@endif</div>
   </div>
   <div class="d-flex gap-2">
-    <a href="{{ route('stock.create', ['product' => $product->id]) }}" class="btn btn-main">تسجيل حركة</a>
+    @if(auth()->user()->hasPerm('manage_products'))<a href="{{ route('stock.create', ['product' => $product->id]) }}" class="btn btn-main">تسجيل حركة</a>@endif
     <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">البضاعة</a>
   </div>
 </div>

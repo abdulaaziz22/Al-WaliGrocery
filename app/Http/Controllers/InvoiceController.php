@@ -9,6 +9,7 @@ class InvoiceController extends Controller
     public function index(Request $r)
     {
         $kind = $r->kind === 'purchases' ? 'purchases' : 'sales';
+        abort_if($kind === 'purchases' && ! $r->user()->hasPerm('purchases'), 403, 'ليست لديك صلاحية لفواتير الشراء.');
         $sales = $kind === 'sales';
         $party = $sales ? 'customer' : 'supplier';
 
@@ -21,7 +22,7 @@ class InvoiceController extends Controller
 
         // الفواتير الملغاة مخفية من الاستعلامات العادية، فنلغي الفلتر ونطبّق حالة الإلغاء بأنفسنا
         $q = ($sales ? Sale::withoutGlobalScopes() : Purchase::withoutGlobalScopes())
-            ->with($party)
+            ->with([$party, 'user'])
             ->when($r->q, function ($x) use ($r, $party, $sales) {
                 $term = trim($r->q);
                 $x->where(function ($w) use ($term, $party, $sales) {

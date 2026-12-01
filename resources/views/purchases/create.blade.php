@@ -17,6 +17,7 @@ $editItems = $rawItems
 .sug .none{cursor:default;color:var(--muted)}
 </style>
 <h1 class="h4 mb-3">{{ $edit ? 'تعديل فاتورة شراء #'.$edit->id : 'فاتورة شراء' }}</h1>
+<div class="muted small mb-3">المسجِّل: <b>{{ $edit?->user?->name ?? auth()->user()->name }}</b></div>
 <form method="post" action="{{ $edit ? route('purchases.update', $edit) : route('purchases.store') }}" class="panel" id="f">
   @csrf
   @if($edit) @method('PUT') @endif

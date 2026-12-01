@@ -4,7 +4,7 @@
 @php $types = \App\Models\StockMovement::TYPES; $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.'); @endphp
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">حركة المخزون</h1>
-  <a href="{{ route('stock.create') }}" class="btn btn-main">تسجيل حركة (إرجاع / تلف)</a>
+  @if(auth()->user()->hasPerm('manage_products'))<a href="{{ route('stock.create') }}" class="btn btn-main">تسجيل حركة (إرجاع / تلف)</a>@endif
 </div>
 <form class="panel mb-3">
   <div class="row g-2 align-items-end">

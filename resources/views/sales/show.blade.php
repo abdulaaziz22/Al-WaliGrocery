@@ -10,7 +10,7 @@
   $late = $sale->due_date->isPast();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
 @endphp
-@include('partials.doc-actions', ['doc' => $sale, 'editRoute' => route('sales.edit', $sale), 'voidRoute' => route('sales.void', $sale), 'what' => 'الفاتورة', 'confirm' => 'إلغاء هذه الفاتورة؟ سيُعكس أثرها على المخزون وحساب العميل والصندوق.'])
+@include('partials.doc-actions', ['doc' => $sale, 'editRoute' => route('sales.edit', $sale), 'voidRoute' => route('sales.void', $sale), 'module' => 'sales', 'what' => 'الفاتورة', 'confirm' => 'إلغاء هذه الفاتورة؟ سيُعكس أثرها على المخزون وحساب العميل والصندوق.'])
 <div class="d-flex flex-wrap gap-2 mb-3 noprint">
   <button onclick="window.print()" class="btn btn-main">طباعة</button>
   <button type="button" id="pdfShare" class="btn btn-outline-dark">مشاركة PDF</button>
@@ -44,6 +44,7 @@
     @if($sale->payment_type !== 'cash')
     <div class="col-6 col-md-3"><div class="muted small">تاريخ الاستحقاق</div><div class="num {{ $late ? 'warn' : '' }}">{{ $sale->due_date->format('Y-m-d') }}</div></div>
     @endif
+    <div class="col-6 col-md-3"><div class="muted small">البائع</div><div>{{ $sale->user?->name ?? '—' }}</div></div>
     <div class="col-6 col-md-3"><div class="muted small">طريقة الدفع</div><div>@if($sale->payment_type === 'cash')<span class="badge text-bg-success">نقدي (الصندوق)</span>@else<span class="badge text-bg-secondary">آجل</span>@endif</div></div>
   </div>
 

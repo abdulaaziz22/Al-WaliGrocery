@@ -1,9 +1,10 @@
 @extends('layouts.app')
 @section('title', 'البضاعة')
 @section('content')
-@php $cur = config('app.currency', 'ر.س'); @endphp
-<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">البضاعة</h1><a href="{{ route('products.bulk') }}" class="btn btn-main">إدخال سريع (جدول)</a></div>
+@php $cur = config('app.currency', 'ر.س'); $costs = auth()->user()->hasPerm('view_costs'); $manage = auth()->user()->hasPerm('manage_products'); @endphp
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">البضاعة</h1>@if($manage && $costs)<a href="{{ route('products.bulk') }}" class="btn btn-main">إدخال سريع (جدول)</a>@endif</div>
 
+@if($manage && $costs)
 <form method="post" action="{{ route('products.import') }}" enctype="multipart/form-data" class="panel mb-3">
   @csrf
   <h2 class="h6">استيراد من ملف إكسل</h2>
@@ -15,7 +16,9 @@
   </div>
   <div class="form-text">سعر البيع للصنف الجديد = الكلفة + الهامش، ويمكنك تعديله لاحقاً.</div>
 </form>
+@endif
 
+@if($manage)
 <form method="post" action="{{ route('products.store') }}" class="panel mb-3">
   @csrf
   <div class="row g-2 align-items-end">
@@ -23,33 +26,34 @@
     <div class="col-md-2"><label class="form-label">الباركود</label><input name="barcode" class="form-control" inputmode="numeric" autocomplete="off"></div>
     <div class="col-md-1"><label class="form-label">الوحدة</label><input name="unit" class="form-control" value="قطعة" required></div>
     <div class="col-md-1"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="0"></div>
-    <div class="col-md-2"><label class="form-label">الكلفة</label><input type="number" step="0.01" min="0" name="cost" class="form-control" value="0"></div>
+    @if($costs)<div class="col-md-2"><label class="form-label">الكلفة</label><input type="number" step="0.01" min="0" name="cost" class="form-control" value="0"></div>@else<input type="hidden" name="cost" value="0">@endif
     <div class="col-md-2"><label class="form-label">سعر البيع</label><input type="number" step="0.01" min="0" name="price" class="form-control" required></div>
     <div class="col-md-1"><button class="btn btn-main w-100">إضافة</button></div>
   </div>
 </form>
+@endif
 
 <form class="mb-3"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="ابحث باسم الصنف أو الباركود"></form>
 
 <div class="panel p-0 table-responsive">
 <table class="table align-middle mb-0">
-  <thead><tr><th>الصنف</th><th>الباركود</th><th>الوحدة</th><th>الكمية</th><th>الكلفة</th><th>سعر البيع</th><th>إجمالي الكلفة</th><th></th></tr></thead>
+  <thead><tr><th>الصنف</th><th>الباركود</th><th>الوحدة</th><th>الكمية</th>@if($costs)<th>الكلفة</th>@endif<th>سعر البيع</th>@if($costs)<th>إجمالي الكلفة</th>@endif<th></th></tr></thead>
   <tbody>
   @forelse($products as $p)
     <tr>
       <td>{{ $p->name }}</td><td class="num">{{ $p->barcode }}</td><td>{{ $p->unit }}</td>
       <td class="num">{{ rtrim(rtrim(number_format($p->qty, 2), '0'), '.') }}</td>
-      <td class="num">{{ number_format($p->cost, 2) }}</td>
+      @if($costs)<td class="num">{{ number_format($p->cost, 2) }}</td>@endif
       <td class="num">{{ number_format($p->price, 2) }}</td>
-      <td class="num">{{ number_format($p->qty * $p->cost, 2) }}</td>
-      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a><a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a><form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form></div></td>
+      @if($costs)<td class="num">{{ number_format($p->qty * $p->cost, 2) }}</td>@endif
+      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a>@if($manage)<a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a>@endif@if($manage)<form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form>@endif</div></td>
     </tr>
   @empty
     <tr><td colspan="8" class="text-center muted py-4">لا توجد أصناف. استورد ملف إكسل أو أضف أول صنف يدوياً.</td></tr>
   @endforelse
   </tbody>
   @if($products->count())
-  <tfoot><tr class="fw-medium"><td colspan="6">إجمالي قيمة البضاعة بالكلفة</td><td class="num">{{ number_format($products->sum(fn ($p) => $p->qty * $p->cost), 2) }} {{ $cur }}</td><td></td></tr></tfoot>
+  @if($costs)<tfoot><tr class="fw-medium"><td colspan="6">إجمالي قيمة البضاعة بالكلفة</td><td class="num">{{ number_format($products->sum(fn ($p) => $p->qty * $p->cost), 2) }} {{ $cur }}</td><td></td></tr></tfoot>@endif
   @endif
 </table>
 </div>

@@ -3,7 +3,7 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">العملاء</h1>
-  <a href="{{ route('customers.create') }}" class="btn btn-main">إضافة عميل</a>
+  @if(auth()->user()->hasPerm('manage_people'))<a href="{{ route('customers.create') }}" class="btn btn-main">إضافة عميل</a>@endif
 </div>
 <form class="mb-3"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="ابحث بالاسم أو الجوال"></form>
 <div class="panel p-0 table-responsive">

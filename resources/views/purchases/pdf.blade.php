@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%}
 <table style="margin-bottom:14px"><tr>
   <td style="width:30%"><div class="muted">تاريخ الفاتورة</div><div>{{ $purchase->invoice_date->format('Y-m-d') }}</div></td>
   <td style="width:30%">@if($purchase->payment_type === 'cash')<div class="muted">طريقة الدفع</div><div>نقدي (الصندوق)</div>@else<div class="muted">تاريخ الاستحقاق</div><div>{{ $purchase->due_date->format('Y-m-d') }}</div>@endif</td>
-  <td>@if($purchase->ref_no)<div class="muted">رقم فاتورة المورد</div><div>{{ $purchase->ref_no }}</div>@endif</td>
+  <td>@if($purchase->ref_no)<div class="muted">رقم فاتورة المورد</div><div>{{ $purchase->ref_no }}</div>@endif<div class="muted">المسجِّل</div><div>{{ $purchase->user?->name ?? '—' }}</div></td>
 </tr></table>
 
 <table class="items">

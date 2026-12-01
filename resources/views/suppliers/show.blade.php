@@ -10,7 +10,7 @@
   <div class="d-flex gap-2">
     <a href="{{ route('purchases.create', ['supplier' => $supplier->id]) }}" class="btn btn-main">فاتورة شراء جديدة</a>
     <a href="{{ route('supplier-payments.create', ['supplier' => $supplier->id]) }}" class="btn btn-outline-dark">دفعة للمورد</a>
-    <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-secondary">تعديل</a>
+    @if(auth()->user()->hasPerm('manage_people'))<a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-secondary">تعديل</a>@endif
   </div>
 </div>
 <div class="panel mb-3">

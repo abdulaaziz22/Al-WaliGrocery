@@ -9,7 +9,8 @@
 <style>
 :root{--ink:#1b2a3a;--bg:#eef1f4;--line:#d9dfe5;--accent:#0b6e6e;--bad:#b3261e;--warn:#a15c00;--ok:#2e7d32;--muted:#5d6b79}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
-.side{position:fixed;inset:0 0 0 auto;width:220px;background:var(--ink);padding:1.5rem 1rem;z-index:10}
+.side{position:fixed;inset:0 0 0 auto;height:100vh;height:100dvh;width:220px;background:var(--ink);padding:1.5rem 1rem;z-index:10;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.side .foot{margin-top:auto;padding-top:.75rem}
 .side .brand{color:#fff;font-weight:600;font-size:1.25rem;margin-bottom:1.5rem}
 .side a{display:block;color:#c9d3dd;text-decoration:none;padding:.6rem .8rem;border-radius:6px;margin-bottom:2px}
 .side a:hover,.side a.on{background:rgba(255,255,255,.1);color:#fff}
@@ -28,7 +29,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:991.98px){
   .topbar{display:flex;align-items:center;gap:.75rem;position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:.6rem 1rem;font-weight:600}
   .topbar button{background:none;border:0;color:#fff;font-size:1.5rem;line-height:1;padding:.2rem .5rem;border-radius:6px}
-  .side{transform:translateX(100%);transition:transform .2s ease;width:250px;overflow-y:auto;z-index:30}
+  .side{transform:translateX(100%);transition:transform .2s ease;width:250px;overflow-y:auto;z-index:30;padding-bottom:5rem}
   .side.open{transform:none}
   .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
   main{margin:0;padding:1rem}
@@ -77,24 +78,43 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
-<header class="topbar"><button type="button" id="menuBtn" aria-label="القائمة" aria-expanded="false">&#9776;</button><span>دفتر الآجل</span></header>
+<header class="topbar"><button type="button" id="menuBtn" aria-label="القائمة" aria-expanded="false">&#9776;</button><span>دفتر الآجل</span>
+  <span style="margin-inline-start:auto;font-size:.85rem;font-weight:400;opacity:.85">{{ auth()->user()->name }}</span>
+  <form method="post" action="{{ route('logout') }}" class="m-0">@csrf
+    <button type="submit" style="font-size:.85rem;border:1px solid rgba(255,255,255,.4);padding:.25rem .6rem">خروج</button>
+  </form>
+</header>
 <div class="scrim" id="scrim"></div>
 <nav class="side" id="side">
+  @php $u = auth()->user(); @endphp
   <div class="brand">دفتر الآجل</div>
   <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">الرئيسية</a>
   <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'on' : '' }}">العملاء</a>
   <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">البضاعة</a>
   <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'on' : '' }}">حركة المخزون</a>
-  <a href="{{ route('cashbox.index') }}" class="{{ request()->routeIs('cashbox.*') ? 'on' : '' }}">الصندوق</a>
+  @if($u->hasPerm('cashbox'))<a href="{{ route('cashbox.index') }}" class="{{ request()->routeIs('cashbox.*') ? 'on' : '' }}">الصندوق</a>@endif
   <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'on' : '' }}">الفواتير</a>
-  <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
-  <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.*') ? 'on' : '' }}">تسجيل دفعة</a>
-  <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
-  <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'on' : '' }}">الموردون</a>
-  <a href="{{ route('purchases.create') }}" class="{{ request()->routeIs('purchases.*') ? 'on' : '' }}">فاتورة شراء</a>
-  <a href="{{ route('supplier-payments.create') }}" class="{{ request()->routeIs('supplier-payments.*') ? 'on' : '' }}">دفعة لمورد</a>
-  <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
-  <a href="{{ route('backups.index') }}" class="{{ request()->routeIs('backups.*') ? 'on' : '' }}">النسخ الاحتياطي</a>
+  @if($u->hasPerm('sales'))
+    <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
+    <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.*') ? 'on' : '' }}">تسجيل دفعة</a>
+  @endif
+  @if($u->hasPerm('purchases'))
+    <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
+    <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'on' : '' }}">الموردون</a>
+    <a href="{{ route('purchases.create') }}" class="{{ request()->routeIs('purchases.*') ? 'on' : '' }}">فاتورة شراء</a>
+    <a href="{{ route('supplier-payments.create') }}" class="{{ request()->routeIs('supplier-payments.*') ? 'on' : '' }}">دفعة لمورد</a>
+  @endif
+  @if($u->hasPerm('backups') || $u->is_admin)
+    <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
+    @if($u->hasPerm('backups'))<a href="{{ route('backups.index') }}" class="{{ request()->routeIs('backups.*') ? 'on' : '' }}">النسخ الاحتياطي</a>@endif
+    @if($u->is_admin)<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">المستخدمون</a>@endif
+  @endif
+  <div class="foot">
+    <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
+    <form method="post" action="{{ route('logout') }}">@csrf
+      <button class="btn btn-sm w-100 text-start" style="background:rgba(255,255,255,.1);color:#fff">تسجيل الخروج<br><small style="opacity:.7">{{ $u->name }}</small></button>
+    </form>
+  </div>
 </nav>
 <main>
   @if(session('ok'))<div class="alert alert-success py-2">{{ session('ok') }}</div>@endif

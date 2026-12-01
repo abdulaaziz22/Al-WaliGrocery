@@ -99,7 +99,7 @@ class PurchaseController extends Controller
             Reverse::cash('purchase_id', $purchase->id, 'تعديل فاتورة شراء #'.$purchase->id);
             $purchase->items()->delete();
             $purchase->update(collect($d)->only(self::HEADER)->all() + ['total' => $total]);
-            $purchase->forceFill(['edited_at' => now()])->save();
+            $purchase->forceFill(['edited_at' => now(), 'edited_by' => auth()->id()])->save();
             $this->applyEffects($purchase->refresh(), $d);
         });
         return redirect()->route('purchases.show', $purchase)->with('ok', 'تم تعديل فاتورة الشراء');
@@ -112,7 +112,7 @@ class PurchaseController extends Controller
         DB::transaction(function () use ($purchase, $reason) {
             Reverse::stock('purchase_id', $purchase->id, 'إلغاء فاتورة شراء #'.$purchase->id);
             Reverse::cash('purchase_id', $purchase->id, 'إلغاء فاتورة شراء #'.$purchase->id);
-            $purchase->forceFill(['voided_at' => now(), 'void_reason' => $reason])->save();
+            $purchase->forceFill(['voided_at' => now(), 'void_reason' => $reason, 'voided_by' => auth()->id()])->save();
         });
         return redirect()->route('purchases.show', $purchase)->with('ok', 'تم إلغاء الفاتورة وعكس أثرها على المخزون والحساب والصندوق');
     }

@@ -95,7 +95,7 @@ class SaleController extends Controller
             Reverse::cash('sale_id', $sale->id, 'تعديل فاتورة بيع #'.$sale->id);
             $sale->items()->delete();
             $sale->update(collect($d)->only(self::HEADER)->all() + ['total' => $total]);
-            $sale->forceFill(['edited_at' => now()])->save();
+            $sale->forceFill(['edited_at' => now(), 'edited_by' => auth()->id()])->save();
             $this->applyEffects($sale->refresh(), $d);
         });
         return redirect()->route('sales.show', $sale)->with('ok', 'تم تعديل الفاتورة');
@@ -108,7 +108,7 @@ class SaleController extends Controller
         DB::transaction(function () use ($sale, $reason) {
             Reverse::stock('sale_id', $sale->id, 'إلغاء فاتورة بيع #'.$sale->id);
             Reverse::cash('sale_id', $sale->id, 'إلغاء فاتورة بيع #'.$sale->id);
-            $sale->forceFill(['voided_at' => now(), 'void_reason' => $reason])->save();
+            $sale->forceFill(['voided_at' => now(), 'void_reason' => $reason, 'voided_by' => auth()->id()])->save();
         });
         return redirect()->route('sales.show', $sale)->with('ok', 'تم إلغاء الفاتورة وعكس أثرها على المخزون والحساب والصندوق');
     }

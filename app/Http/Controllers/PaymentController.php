@@ -54,7 +54,7 @@ class PaymentController extends Controller
         DB::transaction(function () use ($payment, $d) {
             Reverse::cash('payment_id', $payment->id, 'تعديل سند قبض #'.$payment->id);
             $payment->update($d);
-            $payment->forceFill(['edited_at' => now()])->save();
+            $payment->forceFill(['edited_at' => now(), 'edited_by' => auth()->id()])->save();
             if ($payment->method === 'نقداً')
                 Cashbox::record('customer_payment', $payment->amount, ['payment_id' => $payment->id, 'date' => $payment->paid_at, 'party_name' => $payment->customer->name, 'note' => $payment->note]);
         });
@@ -67,7 +67,7 @@ class PaymentController extends Controller
         $reason = $r->validate(['reason' => 'nullable|string|max:255'])['reason'] ?? null;
         DB::transaction(function () use ($payment, $reason) {
             Reverse::cash('payment_id', $payment->id, 'إلغاء سند قبض #'.$payment->id);
-            $payment->forceFill(['voided_at' => now(), 'void_reason' => $reason])->save();
+            $payment->forceFill(['voided_at' => now(), 'void_reason' => $reason, 'voided_by' => auth()->id()])->save();
         });
         return redirect()->route('payments.show', $payment)->with('ok', 'تم إلغاء السند وعكس أثره على حساب العميل والصندوق');
     }
