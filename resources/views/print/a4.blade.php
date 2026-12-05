@@ -1,0 +1,124 @@
+@php
+  $cur = config('app.currency', 'ر.س');
+  $f = fn ($v) => number_format($v, 2);
+  $fq = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
+  $p = $d['party']; $hasItems = ! empty($d['items']);
+@endphp
+<!doctype html>
+<html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<title>{{ $d['title'] }} #{{ $d['no'] }}</title>
+@if($web)<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">@endif
+<style>
+body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#1b2a3a;direction:rtl;text-align:right}
+table{border-collapse:collapse;width:100%}
+.muted{color:#5d6b79;font-size:9pt}
+.items th{background-color:#eef1f4;color:#1b2a3a;padding:8px 9px;font-size:9.5pt;border-top:2px solid #1b2a3a;border-bottom:1px solid #1b2a3a}
+.items td{padding:8px 9px;border-bottom:1px solid #d9dfe5;vertical-align:top}
+@if($web)
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@@page{size:A4;margin:12mm}
+@@media screen{html{background:#e9edf1} body{max-width:190mm;margin:16px auto} .sheet{background:#fff;padding:12mm;box-shadow:0 2px 14px rgba(0,0,0,.18)}}
+@@media print{.noprint{display:none}}
+@endif
+</style></head>
+<body>
+@if($web)<div class="noprint" style="text-align:center;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 22px;font-size:14px;cursor:pointer">طباعة</button></div>@endif
+<div class="sheet">
+@if($d['void'])<div style="border:2px solid #b3261e;color:#b3261e;text-align:center;font-size:15pt;font-weight:bold;padding:5px;margin-bottom:10px">مستند ملغى@if(! empty($d['void']['reason'])) — {{ $d['void']['reason'] }}@endif</div>@endif
+
+<table style="background-color:#1b2a3a"><tr>
+  <td style="padding:16px 18px;width:62%;vertical-align:top">
+    <div style="font-size:23pt;font-weight:bold;color:#ffffff">{{ $store['name'] }}</div>
+    @if($store['location'])<div style="font-size:10pt;color:#cfd8e3">{{ $store['location'] }}</div>@endif
+    @if($store['phone'])<div style="font-size:10pt;color:#cfd8e3">هاتف: {{ $store['phone'] }}</div>@endif
+  </td>
+  <td style="padding:16px 18px;vertical-align:top;text-align:left">
+    <div style="font-size:12pt;color:#cfd8e3">{{ $d['title'] }}@if($d['badge']) ({{ $d['badge'] }})@endif</div>
+    <div style="font-size:23pt;font-weight:bold;color:#ffffff">#{{ $d['no'] }}</div>
+    <div style="font-size:10pt;color:#cfd8e3">{{ $d['date'] }}</div>
+  </td>
+</tr></table>
+<table><tr><td style="background-color:#0b6e6e;height:4px;font-size:1px;line-height:4px">&nbsp;</td></tr></table>
+
+<table style="margin-top:14px"><tr>
+  <td style="width:50%;vertical-align:top;border:1px solid #d9dfe5;padding:9px 12px">
+    <div class="muted">{{ $d['party_label'] }}</div>
+    <div style="font-size:13pt;font-weight:bold">{{ $p['name'] }}</div>
+    @if(! empty($p['phone']))<div class="muted">هاتف: {{ $p['phone'] }}</div>@endif
+    @if(! empty($p['address']))<div class="muted">{{ $p['address'] }}</div>@endif
+  </td>
+  <td style="width:2%"></td>
+  <td style="vertical-align:top;border:1px solid #d9dfe5;padding:9px 12px">
+    @foreach($d['meta'] as $m)<div><span class="muted">{{ $m['label'] }}:</span> {{ $m['value'] }}</div>@endforeach
+  </td>
+</tr></table>
+
+@if($hasItems)
+<table class="items" style="margin-top:14px">
+  <thead><tr>
+    <th style="width:6%;text-align:right">#</th>
+    <th style="text-align:right">الصنف</th>
+    <th style="width:11%;text-align:center">الكمية</th>
+    <th style="width:16%;text-align:left">السعر</th>
+    <th style="width:18%;text-align:left">الإجمالي</th>
+  </tr></thead>
+  <tbody>
+  @foreach($d['items'] as $i => $it)
+    @php $bg = $i % 2 ? 'background-color:#f6f8fa;' : ''; @endphp
+    <tr>
+      <td style="{{ $bg }}color:#5d6b79">{{ $i + 1 }}</td>
+      <td style="{{ $bg }}">{{ $it['name'] }}@if(! empty($it['barcode']))<div class="muted">{{ $it['barcode'] }}</div>@endif</td>
+      <td style="{{ $bg }}text-align:center">{{ $fq($it['qty']) }}</td>
+      <td style="{{ $bg }}text-align:left">{{ $f($it['price']) }}</td>
+      <td style="{{ $bg }}text-align:left">{{ $f($it['amount']) }}</td>
+    </tr>
+  @endforeach
+  </tbody>
+</table>
+@else
+<table style="margin-top:14px;background-color:#eef1f4"><tr>
+  <td style="padding:16px 18px;width:30%" class="muted">{{ $d['amount_label'] }}</td>
+  <td style="padding:16px 18px;font-size:22pt;font-weight:bold">{{ $f($d['total']) }} {{ $cur }}</td>
+</tr></table>
+@endif
+
+<table style="margin-top:12px"><tr>
+  <td style="width:55%;vertical-align:top;padding-left:14px">
+    @if($d['notes'])<div class="muted">ملاحظات</div><div>{{ $d['notes'] }}</div>@endif
+  </td>
+  <td style="width:45%;vertical-align:top">
+    <table>
+      @if($hasItems)
+      <tr>
+        <td style="background-color:#1b2a3a;color:#ffffff;padding:11px 13px;font-size:12pt;font-weight:bold">{{ $d['amount_label'] }}</td>
+        <td style="background-color:#1b2a3a;color:#ffffff;padding:11px 13px;font-size:14pt;font-weight:bold;text-align:left">{{ $f($d['total']) }} {{ $cur }}</td>
+      </tr>
+      @endif
+      @foreach($d['extras'] as $x)
+      <tr>
+        <td style="padding:8px 13px;border-bottom:1px solid #d9dfe5" class="muted">{{ $x['label'] }}</td>
+        <td style="padding:8px 13px;border-bottom:1px solid #d9dfe5;text-align:left;font-weight:bold">{{ $x['value'] }}</td>
+      </tr>
+      @endforeach
+    </table>
+  </td>
+</tr></table>
+
+<table style="margin-top:34px"><tr>
+  <td style="width:40%;border-top:1px solid #5d6b79;padding-top:6px;text-align:center" class="muted">{{ $d['sign'][0] }}</td>
+  <td style="width:20%"></td>
+  <td style="width:40%;border-top:1px solid #5d6b79;padding-top:6px;text-align:center" class="muted">{{ $d['sign'][1] }}</td>
+</tr></table>
+
+<table style="margin-top:22px;border-top:2px solid #0b6e6e"><tr>
+  <td style="padding-top:9px;vertical-align:top">
+    @foreach($store['accounts'] as $a)<div style="font-weight:bold">{{ $a }}</div>@endforeach
+  </td>
+  <td style="padding-top:9px;vertical-align:top;text-align:left">
+    <div style="font-weight:bold">{{ $store['footer'] }}</div>
+    <div class="muted">{{ $store['name'] }}@if($store['phone']) — {{ $store['phone'] }}@endif</div>
+  </td>
+</tr></table>
+</div>
+@if($web)<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 500); });</script>@endif
+</body></html>

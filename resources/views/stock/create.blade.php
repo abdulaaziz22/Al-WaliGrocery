@@ -18,7 +18,7 @@
       </select></div>
     <div class="col-md-5"><label class="form-label">الصنف</label>
       <input name="product" id="prod" list="plist" class="form-control" value="{{ old('product', $prefill?->name) }}" autocomplete="off" required>
-      <datalist id="plist">@foreach($products as $p)<option value="{{ $p->name }}">@if($p->barcode)<option value="{{ $p->barcode }}" label="{{ $p->name }}">@endif@endforeach</datalist>
+      <datalist id="plist">@foreach($products as $p)<option value="{{ $p->name }}">@if($p->barcode)<option value="{{ $p->barcode }}" label="{{ $p->name }}">@endif @endforeach</datalist>
       <div id="avail" class="form-text"></div></div>
     <div class="col-6 col-md-3"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0.01" name="qty" class="form-control" value="{{ old('qty') }}" required></div>
     <div class="col-6 col-md-3"><label class="form-label">التاريخ</label><input type="date" name="moved_at" class="form-control" value="{{ old('moved_at', now()->toDateString()) }}" required></div>

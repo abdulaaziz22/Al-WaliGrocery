@@ -30,7 +30,7 @@ class PaymentController extends Controller
     }
 
     // الرصيد بعد هذه الدفعة (حتى تاريخها): مبيعات حتى التاريخ - دفعات حتى هذه الدفعة
-    private function data(Payment $payment): array
+    public function data(Payment $payment): array
     {
         $c = $payment->customer; $day = $payment->paid_at->toDateString();
         $sales = $c->sales()->whereDate('invoice_date', '<=', $day)->sum('total');

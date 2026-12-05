@@ -107,7 +107,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   @if($u->hasPerm('backups') || $u->is_admin)
     <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">
     @if($u->hasPerm('backups'))<a href="{{ route('backups.index') }}" class="{{ request()->routeIs('backups.*') ? 'on' : '' }}">النسخ الاحتياطي</a>@endif
-    @if($u->is_admin)<a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">المستخدمون</a>@endif
+    @if($u->is_admin)
+      <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'on' : '' }}">المستخدمون</a>
+      <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'on' : '' }}">بيانات المتجر</a>
+    @endif
   @endif
   <div class="foot">
     <hr style="border-color:rgba(255,255,255,.2);margin:.6rem 0">

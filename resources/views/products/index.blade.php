@@ -46,7 +46,7 @@
       @if($costs)<td class="num">{{ number_format($p->cost, 2) }}</td>@endif
       <td class="num">{{ number_format($p->price, 2) }}</td>
       @if($costs)<td class="num">{{ number_format($p->qty * $p->cost, 2) }}</td>@endif
-      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a>@if($manage)<a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a>@endif@if($manage)<form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form>@endif</div></td>
+      <td class="text-start"><div class="d-flex gap-1 justify-content-end"><a href="{{ route('stock.product', $p) }}" class="btn btn-sm btn-outline-dark">الحركات</a>@if($manage)<a href="{{ route('products.edit', $p) }}" class="btn btn-sm btn-outline-secondary">تعديل</a>@endif @if($manage)<form method="post" action="{{ route('products.destroy', $p) }}" onsubmit="return confirm('حذف هذا الصنف؟ الفواتير السابقة تبقى كما هي.')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger">حذف</button></form>@endif</div></td>
     </tr>
   @empty
     <tr><td colspan="8" class="text-center muted py-4">لا توجد أصناف. استورد ملف إكسل أو أضف أول صنف يدوياً.</td></tr>

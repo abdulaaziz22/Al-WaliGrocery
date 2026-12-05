@@ -30,7 +30,7 @@ class SupplierPaymentController extends Controller
     }
 
     // المتبقي للمورد بعد هذه الدفعة (حتى تاريخها)
-    private function data(SupplierPayment $payment): array
+    public function data(SupplierPayment $payment): array
     {
         $s = $payment->supplier; $day = $payment->paid_at->toDateString();
         $purchases = $s->purchases()->whereDate('invoice_date', '<=', $day)->sum('total');

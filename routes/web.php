@@ -1,7 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AuthController, UserController, DashboardController, CustomerController, ProductController, SaleController, PaymentController,
-    SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController};
+    SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController, PrintController, SettingsController};
 use App\Http\Middleware\{ActiveUser, Perm};
 
 // ---------- الدخول ----------
@@ -24,6 +24,8 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     // المستخدمون (للمدير فقط)
     Route::middleware(Perm::with('admin'))->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+        Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
     });
 
     // العملاء: القراءة للجميع، والإضافة والتعديل بصلاحية manage_people
@@ -103,6 +105,7 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     });
 
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('print/{type}/{id}', [PrintController::class, 'show'])->name('print.show')->where('id', '[0-9]+');
 
     // النسخ الاحتياطي
     Route::middleware(Perm::with('backups'))->group(function () {
