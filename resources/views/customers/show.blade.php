@@ -9,9 +9,14 @@
     <div class="muted small">الاستحقاق: {{ ($customer->due_rule ?? 'month_end') === 'days' ? $customer->default_days.' يوم من تاريخ الفاتورة' : 'نهاية الشهر (الفواتير بعد يوم '.($customer->cutoff_day ?: 25).' تُرحَّل لنهاية الشهر التالي)' }}</div>
   </div>
   <div class="d-flex gap-2">
-    @if(auth()->user()->hasPerm('sales'))<a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-main">فاتورة جديدة</a>
-    <a href="{{ route('payments.create', ['customer' => $customer->id]) }}" class="btn btn-outline-dark">تسجيل دفعة</a>@endif
-    @if(auth()->user()->hasPerm('manage_people'))<a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary">تعديل</a>@endif
+    @if(auth()->user()->hasPerm('sales'))
+      <a href="{{ route('sales.create', ['customer' => $customer->id]) }}" class="btn btn-main">فاتورة جديدة</a>
+      <a href="{{ route('payments.create', ['customer' => $customer->id]) }}" class="btn btn-outline-dark">تسجيل دفعة</a>
+    @endif
+    <a href="{{ route('statements.show', ['type' => 'customers', 'id' => $customer->id]) }}" class="btn btn-outline-dark">كشف حساب بمدة</a>
+    @if(auth()->user()->hasPerm('manage_people'))
+      <a href="{{ route('customers.edit', $customer) }}" class="btn btn-outline-secondary">تعديل</a>
+    @endif
   </div>
 </div>
 <div class="panel mb-3">
@@ -22,7 +27,9 @@
       @if($customer->credit_limit > 0)
         <div class="d-flex justify-content-between muted"><span>السقف {{ number_format($customer->credit_limit) }}</span><span class="num">{{ $u }}%</span></div>
         <div class="meter {{ $u >= 100 ? 'over' : ($u >= 80 ? 'hot' : '') }} mt-1"><i style="width:{{ min(100, $u) }}%"></i></div>
-      @else <div class="muted">بلا سقف محدد</div> @endif
+      @else
+        <div class="muted">بلا سقف محدد</div>
+      @endif
     </div>
   </div>
 </div>
@@ -33,8 +40,16 @@
   @forelse($rows as $r)
     <tr>
       <td class="num">{{ $r['date']->format('Y-m-d') }}</td>
-      <td>@if(!empty($r['sale']))<a href="{{ route('sales.show', $r['sale']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@elseif(!empty($r['payment']))<a href="{{ route('payments.show', $r['payment']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@else{{ $r['text'] }}@endif</td>
-      <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due']?->format('Y-m-d') ?? '' }}</td>
+      <td>
+        @if(! empty($r['sale']))
+          <a href="{{ route('sales.show', $r['sale']) }}" class="text-decoration-none">{{ $r['text'] }}</a>
+        @elseif(! empty($r['payment']))
+          <a href="{{ route('payments.show', $r['payment']) }}" class="text-decoration-none">{{ $r['text'] }}</a>
+        @else
+          {{ $r['text'] }}
+        @endif
+      </td>
+      <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due'] ? $r['due']->format('Y-m-d') : '' }}</td>
       <td class="num">{{ $r['debit'] ? number_format($r['debit']) : '' }}</td>
       <td class="num okc">{{ $r['credit'] ? number_format($r['credit']) : '' }}</td>
       <td class="num fw-medium">{{ number_format($r['balance']) }}</td>

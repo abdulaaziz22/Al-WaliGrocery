@@ -1,7 +1,8 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AuthController, UserController, DashboardController, CustomerController, ProductController, SaleController, PaymentController,
-    SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController, PrintController, SettingsController};
+    SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController,
+    PrintController, SettingsController, StatementController};
 use App\Http\Middleware\{ActiveUser, Perm};
 
 // ---------- الدخول ----------
@@ -21,7 +22,7 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    // المستخدمون (للمدير فقط)
+    // المستخدمون وبيانات المتجر (للمدير فقط)
     Route::middleware(Perm::with('admin'))->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'edit', 'update']);
         Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
@@ -106,6 +107,10 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
 
     Route::get('invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('print/{type}/{id}', [PrintController::class, 'show'])->name('print.show')->where('id', '[0-9]+');
+
+    // كشف حساب عميل أو مورد لمدة محددة (عرض وطباعة و PDF)
+    Route::get('statements/{type}/{id}', [StatementController::class, 'show'])
+        ->name('statements.show')->where(['type' => 'customers|suppliers', 'id' => '[0-9]+']);
 
     // النسخ الاحتياطي
     Route::middleware(Perm::with('backups'))->group(function () {

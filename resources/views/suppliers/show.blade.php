@@ -10,7 +10,10 @@
   <div class="d-flex gap-2">
     <a href="{{ route('purchases.create', ['supplier' => $supplier->id]) }}" class="btn btn-main">فاتورة شراء جديدة</a>
     <a href="{{ route('supplier-payments.create', ['supplier' => $supplier->id]) }}" class="btn btn-outline-dark">دفعة للمورد</a>
-    @if(auth()->user()->hasPerm('manage_people'))<a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-secondary">تعديل</a>@endif
+    <a href="{{ route('statements.show', ['type' => 'suppliers', 'id' => $supplier->id]) }}" class="btn btn-outline-dark">كشف حساب بمدة</a>
+    @if(auth()->user()->hasPerm('manage_people'))
+      <a href="{{ route('suppliers.edit', $supplier) }}" class="btn btn-outline-secondary">تعديل</a>
+    @endif
   </div>
 </div>
 <div class="panel mb-3">
@@ -21,7 +24,9 @@
       @if($supplier->credit_limit > 0)
         <div class="d-flex justify-content-between muted"><span>السقف {{ number_format($supplier->credit_limit) }}</span><span class="num">{{ $u }}%</span></div>
         <div class="meter {{ $u >= 100 ? 'over' : ($u >= 80 ? 'hot' : '') }} mt-1"><i style="width:{{ min(100, $u) }}%"></i></div>
-      @else <div class="muted">بلا سقف محدد</div> @endif
+      @else
+        <div class="muted">بلا سقف محدد</div>
+      @endif
     </div>
   </div>
 </div>
@@ -32,14 +37,22 @@
   @forelse($rows as $r)
     <tr>
       <td class="num">{{ $r['date']->format('Y-m-d') }}</td>
-      <td>@if(!empty($r['purchase']))<a href="{{ route('purchases.show', $r['purchase']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@elseif(!empty($r['payment']))<a href="{{ route('supplier-payments.show', $r['payment']) }}" class="text-decoration-none">{{ $r['text'] }}</a>@else{{ $r['text'] }}@endif</td>
-      <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due']?->format('Y-m-d') ?? '' }}</td>
+      <td>
+        @if(! empty($r['purchase']))
+          <a href="{{ route('purchases.show', $r['purchase']) }}" class="text-decoration-none">{{ $r['text'] }}</a>
+        @elseif(! empty($r['payment']))
+          <a href="{{ route('supplier-payments.show', $r['payment']) }}" class="text-decoration-none">{{ $r['text'] }}</a>
+        @else
+          {{ $r['text'] }}
+        @endif
+      </td>
+      <td class="num {{ $r['due'] && $r['due']->isPast() ? 'warn' : 'muted' }}">{{ $r['due'] ? $r['due']->format('Y-m-d') : '' }}</td>
       <td class="num">{{ $r['debit'] ? number_format($r['debit']) : '' }}</td>
       <td class="num okc">{{ $r['credit'] ? number_format($r['credit']) : '' }}</td>
       <td class="num fw-medium">{{ number_format($r['balance']) }}</td>
     </tr>
   @empty
-    <tr><td colspan="6" class="text-center muted py-4">لا توجد حركات. سجّل أول فاتورة لهذا المورد.</td></tr>
+    <tr><td colspan="6" class="text-center muted py-4">لا توجد حركات. سجّل أول فاتورة شراء من هذا المورد.</td></tr>
   @endforelse
   </tbody>
 </table>
