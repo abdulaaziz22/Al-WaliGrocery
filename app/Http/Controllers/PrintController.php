@@ -43,8 +43,8 @@ class PrintController extends Controller
                 ['label' => 'طريقة الدفع', 'value' => $cash ? 'نقدي' : 'آجل'],
                 ['label' => 'البائع', 'value' => $s->user?->name ?? '—'],
             ])),
-            'items' => $s->items->map(fn ($it) => ['name' => $it->name, 'barcode' => $it->barcode ?: $it->product?->barcode, 'qty' => (float) $it->qty, 'price' => (float) $it->price, 'amount' => (float) $it->line_total])->all(),
-            'total' => (float) $s->total, 'amount_label' => 'الإجمالي بعد الخصم',
+            'items' => $s->items->map(fn ($it) => ['name' => $it->name, 'barcode' => $it->barcode ?: $it->product?->barcode, 'unit' => $it->unit ?: 'حبة', 'qty' => (float) $it->qty, 'price' => (float) $it->price, 'amount' => (float) $it->line_total])->all(),
+            'subtotal' => (float) $s->total + (float) $s->discount, 'total' => (float) $s->total, 'amount_label' => 'الإجمالي بعد الخصم',
             'extras' => array_values(array_filter(array_merge(
                 $s->discount > 0 ? [['label' => 'الخصم', 'value' => number_format($s->discount, 2).' '.$this->cur()]] : [],
                 ($c && ! $cash) ? [['label' => 'رصيد العميل الحالي', 'value' => number_format($c->balance, 2).' '.$this->cur()]] : []
@@ -67,8 +67,8 @@ class PrintController extends Controller
                 $p->ref_no ? ['label' => 'رقم فاتورة المورد', 'value' => $p->ref_no] : null,
                 ['label' => 'المسجِّل', 'value' => $p->user?->name ?? '—'],
             ])),
-            'items' => $p->items->map(fn ($it) => ['name' => $it->name, 'barcode' => $it->barcode ?: $it->product?->barcode, 'qty' => (float) $it->qty, 'price' => (float) $it->cost, 'amount' => (float) $it->line_total])->all(),
-            'total' => (float) $p->total, 'amount_label' => 'إجمالي الفاتورة',
+            'items' => $p->items->map(fn ($it) => ['name' => $it->name, 'barcode' => $it->barcode ?: $it->product?->barcode, 'unit' => $it->unit ?: 'حبة', 'qty' => (float) $it->qty, 'price' => (float) $it->cost, 'amount' => (float) $it->line_total])->all(),
+            'subtotal' => (float) $p->total, 'total' => (float) $p->total, 'amount_label' => 'إجمالي الفاتورة',
             'extras' => ($s && ! $cash) ? [['label' => 'المستحق للمورد حالياً', 'value' => number_format($s->balance, 2).' '.$this->cur()]] : [],
             'notes' => $p->notes, 'void' => $p->voided_at ? ['reason' => $p->void_reason] : null, 'sign' => ['المسجِّل', 'المورد'],
         ];

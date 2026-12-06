@@ -51,7 +51,7 @@
     <thead><tr><th style="width:50px">#</th><th>الصنف</th><th>الباركود</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
     <tbody>
       @foreach($sale->items as $i => $it)
-      <tr><td class="muted">{{ $i + 1 }}</td><td>{{ $it->name }}</td><td class="num muted">{{ $it->barcode ?: $it->product?->barcode }}</td><td class="num">{{ $fmt($it->qty) }}</td><td class="num">{{ number_format($it->price, 2) }}</td><td class="num">{{ number_format($it->line_total, 2) }}</td></tr>
+      <tr><td class="muted">{{ $i + 1 }}</td><td>{{ $it->name }}</td><td class="num muted">{{ $it->barcode ?: $it->product?->barcode }}</td><td class="num">{{ $fmt($it->qty) }} <small class="muted">{{ $it->unit ?: 'حبة' }}</small></td><td class="num">{{ number_format($it->price, 2) }}</td><td class="num">{{ number_format($it->line_total, 2) }}</td></tr>
       @endforeach
     </tbody>
     <tfoot>

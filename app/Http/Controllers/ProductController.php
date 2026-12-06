@@ -10,13 +10,13 @@ class ProductController extends Controller
 {
     public function index(Request $r)
     {
-        $products = Product::when($r->q, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('barcode', 'like', "%{$r->q}%")))->orderBy('name')->get();
+        $products = Product::when($r->q, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('barcode', 'like', "%{$r->q}%")->orWhere('category', 'like', "%{$r->q}%")))->orderBy('name')->get();
         return view('products.index', compact('products'));
     }
 
     public function store(Request $r)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'price' => 'required|numeric|min:0',
+        $d = $r->validate(['name' => 'required|string|max:120', 'category' => 'nullable|string|max:80', 'unit' => 'required|string|max:30', 'carton_qty' => 'nullable|numeric|min:0.01', 'carton_price' => 'nullable|numeric|min:0', 'price' => 'required|numeric|min:0',
                            'qty' => 'nullable|numeric|min:0', 'cost' => 'nullable|numeric|min:0',
                            'barcode' => 'nullable|string|max:64|unique:products,barcode'], ['barcode.unique' => 'هذا الباركود مستخدم لصنف آخر']);
         $qty = (float) ($d['qty'] ?? 0); $d['qty'] = 0; $d['cost'] = $d['cost'] ?? 0;
@@ -29,7 +29,7 @@ class ProductController extends Controller
 
     public function update(Request $r, Product $product)
     {
-        $d = $r->validate(['name' => 'required|string|max:120', 'unit' => 'required|string|max:30', 'qty' => 'required|numeric|min:0',
+        $d = $r->validate(['name' => 'required|string|max:120', 'category' => 'nullable|string|max:80', 'unit' => 'required|string|max:30', 'carton_qty' => 'nullable|numeric|min:0.01', 'carton_price' => 'nullable|numeric|min:0', 'qty' => 'required|numeric|min:0',
                            'cost' => 'required|numeric|min:0', 'price' => 'required|numeric|min:0',
                            'barcode' => 'nullable|string|max:64|unique:products,barcode,'.$product->id], ['barcode.unique' => 'هذا الباركود مستخدم لصنف آخر']);
         $newQty = (float) $d['qty']; unset($d['qty']);

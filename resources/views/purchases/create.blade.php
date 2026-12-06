@@ -42,7 +42,7 @@ $editItems = $rawItems
   <div id="limitInfo" class="small muted mt-2"></div>
 
   <table class="table align-middle mt-3 edit inv" id="items">
-    <thead><tr><th style="width:150px">الباركود</th><th>الصنف (اكتب حرفاً أو كلمة للبحث)</th><th style="width:110px">الكمية</th><th style="width:130px">سعر الشراء</th><th style="width:130px">المبلغ</th><th style="width:50px"></th></tr></thead>
+    <thead><tr><th style="width:150px">الباركود</th><th>الصنف (اكتب حرفاً أو كلمة للبحث)</th><th style="width:110px">الوحدة</th><th style="width:110px">الكمية</th><th style="width:130px">سعر الشراء</th><th style="width:130px">المبلغ</th><th style="width:50px"></th></tr></thead>
     <tbody></tbody>
   </table>
   <button type="button" class="btn btn-outline-dark btn-sm" id="add">إضافة بند</button>
@@ -64,6 +64,7 @@ $editItems = $rawItems
       <input class="form-control form-control-sm nm" placeholder="ابحث باسم الصنف أو اكتبه" autocomplete="off" required>
       <div class="sug d-none"></div>
     </td>
+    <td><select class="form-select form-select-sm u"><option value="حبة" data-factor="1">حبة</option></select><input type="hidden" class="uf" value="1"></td>
     <td><input type="number" step="0.01" min="0.01" value="1" class="form-control form-control-sm q" required></td>
     <td><input type="number" step="0.01" min="0" class="form-control form-control-sm p" required></td>
     <td><input type="number" step="0.01" min="0" class="form-control form-control-sm amt" placeholder="أدخل المبلغ" required></td>
@@ -73,7 +74,7 @@ $editItems = $rawItems
 
 @php
 $productsJs = $products->map(function ($p) {
-    return ['id' => $p->id, 'name' => $p->name, 'unit' => $p->unit, 'price' => (float) $p->cost, 'qty' => (float) $p->qty, 'barcode' => $p->barcode];
+    return ['id' => $p->id, 'name' => $p->name, 'unit' => $p->unit, 'price' => (float) $p->cost, 'qty' => (float) $p->qty, 'barcode' => $p->barcode, 'carton_qty' => (float) ($p->carton_qty ?? 0)];
 })->values();
 @endphp
 <script>
@@ -113,7 +114,7 @@ const r2 = x => Math.round(x * 100) / 100;
 function lineFromQty(tr){ const q = +tr.querySelector('.q').value || 0, p = +tr.querySelector('.p').value || 0; if (p > 0) tr.querySelector('.amt').value = q ? r2(q * p) : ''; }
 function lineFromAmt(tr){ const a = +tr.querySelector('.amt').value || 0, p = +tr.querySelector('.p').value || 0; if (p > 0) tr.querySelector('.q').value = a ? r2(a / p) : ''; }
 function pick(tr, p, noFocus){
-  tr.querySelector('.pid').value = p.id; tr.querySelector('.bc').value = p.barcode || ''; tr.querySelector('.nm').value = p.name; tr.querySelector('.p').value = p.price; lineFromQty(tr);
+  tr._product = p; tr.querySelector('.pid').value = p.id; tr.querySelector('.bc').value = p.barcode || ''; tr.querySelector('.nm').value = p.name; const u = tr.querySelector('.u'); u.replaceChildren(new Option(p.unit || 'حبة', 'حبة')); if (p.carton_qty > 0) u.add(new Option('كرتون', 'كرتون')); tr.querySelector('.uf').value = 1; tr.querySelector('.p').value = p.price; lineFromQty(tr);
   close(tr.querySelector('.sug')); const q = tr.querySelector('.q'); if (!noFocus) { q.focus(); q.select(); } recalc();
 }
 const byBarcode = v => { v = (v || '').trim(); return v ? PRODUCTS.find(p => p.barcode && p.barcode === v) : null; };
@@ -129,6 +130,7 @@ function scan(tr, hit){
 function addRow(){
   const tr = $('#row').content.firstElementChild.cloneNode(true), i = n++;
   tr.querySelector('.pid').name = `items[${i}][product_id]`;
+  tr.querySelector('.u').name = `items[${i}][unit]`; tr.querySelector('.uf').name = `items[${i}][unit_factor]`;
   tr.querySelector('.nm').name = `items[${i}][name]`;
   tr.querySelector('.q').name = `items[${i}][qty]`;
   tr.querySelector('.p').name = `items[${i}][price]`;
@@ -162,6 +164,7 @@ function setDue(){
 }
 
 $('#add').onclick = () => { const tr = addRow(); recalc(); tr.querySelector('.bc').focus(); };
+body.addEventListener('change', e => { if (e.target.classList.contains('u')) { const tr = e.target.closest('tr'), p = tr._product; tr.querySelector('.uf').value = e.target.value === 'كرتون' ? p.carton_qty : 1; lineFromQty(tr); recalc(); } });
 body.addEventListener('input', e => {
   if (e.target.classList.contains('bc')) { e.target.classList.remove('is-invalid'); e.target.title = ''; return; }
   if (e.target.classList.contains('nm')) {

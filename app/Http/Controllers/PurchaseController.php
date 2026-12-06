@@ -33,11 +33,11 @@ class PurchaseController extends Controller
             'supplier_id' => 'required_if:payment_type,credit|nullable|exists:suppliers,id', 'supplier_name' => 'nullable|string|max:120', 'invoice_date' => 'required|date', 'due_date' => 'required|date|after_or_equal:invoice_date',
             'ref_no' => 'nullable|string|max:60', 'notes' => 'nullable|string', 'payment_type' => 'required|in:credit,cash',
             'items' => 'required|array|min:1', 'items.*.name' => 'required|string', 'items.*.product_id' => 'nullable|exists:products,id',
-            'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0',
+            'items.*.unit' => 'nullable|string|max:30', 'items.*.unit_factor' => 'nullable|numeric|min:0.01', 'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0',
         ]);
         $d += ['supplier_id' => null, 'supplier_name' => null];   // الحقول غير المرسلة (شراء نقدي) تصبح فارغة
         $supplier = $d['supplier_id'] ? Supplier::withSum('purchases', 'total')->withSum('payments', 'amount')->findOrFail($d['supplier_id']) : null;
-        foreach ($d['items'] as &$it) $it['amount'] = round(isset($it['amount']) ? (float) $it['amount'] : $it['qty'] * $it['price'], 2);
+        foreach ($d['items'] as &$it) { $it['unit'] = $it['unit'] ?? 'حبة'; $it['unit_factor'] = (float) ($it['unit_factor'] ?? 1); $it['amount'] = round(isset($it['amount']) ? (float) $it['amount'] : $it['qty'] * $it['price'], 2); }
         unset($it);
         foreach ($d['items'] as $it)                    // المبلغ المُدخل يجب أن يقارب الكمية × السعر
             if (abs($it['amount'] - $it['qty'] * $it['price']) > $it['price'] * 0.006 + 0.02)
@@ -63,14 +63,15 @@ class PurchaseController extends Controller
             $oldQty = max(0, (float) $p->qty); $oldCost = (float) $p->cost;
             $newQty = $oldQty + $i['qty'];
             // الكلفة = متوسط مرجّح بين المخزون الحالي والكمية المشتراة
-            $p->cost = $newQty > 0 ? round(($oldQty * $oldCost + $i['amount']) / $newQty, 2) : $i['price'];
+            $baseQty = $i['qty'] * $i['unit_factor']; $baseCost = $baseQty > 0 ? $i['amount'] / $baseQty : $i['price'];
+            $p->cost = ($oldQty + $baseQty) > 0 ? round(($oldQty * $oldCost + $i['amount']) / ($oldQty + $baseQty), 2) : $baseCost;
             if (! $p->exists) $p->qty = 0;
             if (! $p->exists) { $p->unit = 'قطعة'; $p->price = $i['price']; }
             elseif ($p->price <= 0) $p->price = $i['price'];
             $p->save();
-            Stock::move($p, 'purchase', $i['qty'], ['purchase_id' => $purchase->id, 'supplier_id' => $purchase->supplier_id, 'unit_cost' => $i['price'],
+            Stock::move($p, 'purchase', $baseQty, ['purchase_id' => $purchase->id, 'supplier_id' => $purchase->supplier_id, 'unit_cost' => $baseCost,
                                                     'moved_at' => $purchase->invoice_date, 'note' => 'فاتورة شراء #'.$purchase->id]);
-            $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'barcode' => $p->barcode, 'qty' => $i['qty'], 'amount' => $i['amount'], 'cost' => $i['price']]);
+            $purchase->items()->create(['product_id' => $p->id, 'name' => $name, 'barcode' => $p->barcode, 'unit' => $i['unit'], 'unit_factor' => $i['unit_factor'], 'qty' => $i['qty'], 'amount' => $i['amount'], 'cost' => $i['price']]);
         }
         if ($purchase->payment_type === 'cash' && $purchase->total > 0)
             Cashbox::record('cash_purchase', $purchase->total, ['purchase_id' => $purchase->id, 'date' => $purchase->invoice_date,

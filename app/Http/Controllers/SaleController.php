@@ -33,12 +33,12 @@ class SaleController extends Controller
         $d = $r->validate([
             'customer_id' => 'required_if:payment_type,credit|nullable|exists:customers,id', 'customer_name' => 'nullable|string|max:120', 'invoice_date' => 'required|date', 'due_date' => 'required|date|after_or_equal:invoice_date',
             'items' => 'required|array|min:1', 'items.*.name' => 'required|string', 'items.*.product_id' => 'nullable|exists:products,id',
-            'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0', 'discount' => 'nullable|numeric|min:0', 'notes' => 'nullable|string',
+            'items.*.unit' => 'nullable|string|max:30', 'items.*.unit_factor' => 'nullable|numeric|min:0.01', 'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0', 'discount' => 'nullable|numeric|min:0', 'notes' => 'nullable|string',
             'payment_type' => 'required|in:credit,cash',
         ]);
         $d += ['customer_id' => null, 'customer_name' => null];   // الحقول غير المرسلة (بيع نقدي) تصبح فارغة
         $customer = $d['customer_id'] ? Customer::withSum('sales', 'total')->withSum('payments', 'amount')->findOrFail($d['customer_id']) : null;
-        foreach ($d['items'] as &$it) $it['amount'] = round(isset($it['amount']) ? (float) $it['amount'] : $it['qty'] * $it['price'], 2);
+        foreach ($d['items'] as &$it) { $it['unit'] = $it['unit'] ?? 'حبة'; $it['unit_factor'] = (float) ($it['unit_factor'] ?? 1); $it['amount'] = round(isset($it['amount']) ? (float) $it['amount'] : $it['qty'] * $it['price'], 2); }
         unset($it);
         foreach ($d['items'] as $it)                    // المبلغ المُدخل يجب أن يقارب الكمية × السعر
             if (abs($it['amount'] - $it['qty'] * $it['price']) > $it['price'] * 0.006 + 0.02)
@@ -68,7 +68,7 @@ class SaleController extends Controller
             $p = ! empty($i['product_id']) ? Product::find($i['product_id']) : null;
             $sale->items()->create($i + ['barcode' => $p?->barcode]);
             if ($p)
-                Stock::move($p, 'sale', $i['qty'], ['sale_id' => $sale->id, 'customer_id' => $sale->customer_id, 'unit_cost' => $p->cost,
+                Stock::move($p, 'sale', $i['qty'] * $i['unit_factor'], ['sale_id' => $sale->id, 'customer_id' => $sale->customer_id, 'unit_cost' => $p->cost,
                                                     'moved_at' => $sale->invoice_date, 'note' => 'فاتورة بيع #'.$sale->id]);
         }
         if ($sale->payment_type === 'cash' && $sale->total > 0)
@@ -85,7 +85,7 @@ class SaleController extends Controller
             $this->applyEffects($sale, $d);
             return $sale;
         });
-        return redirect()->route('sales.show', $sale)->with('ok', $sale->payment_type === 'cash' ? 'تم تسجيل البيع النقدي في الصندوق' : 'تم تسجيل الفاتورة');
+        return redirect()->route('sales.create', ['saved' => $sale->id])->with('ok', ($sale->payment_type === 'cash' ? 'تم تسجيل البيع النقدي في الصندوق' : 'تم تسجيل الفاتورة').' — الطباعة اختيارية');
     }
 
     // التعديل: نعكس أثر النسخة القديمة ثم نطبّق الجديدة (يبقى السجل كاملاً في المخزون والصندوق)
@@ -102,7 +102,7 @@ class SaleController extends Controller
             $sale->forceFill(['edited_at' => now(), 'edited_by' => auth()->id()])->save();
             $this->applyEffects($sale->refresh(), $d);
         });
-        return redirect()->route('sales.show', $sale)->with('ok', 'تم تعديل الفاتورة');
+        return redirect()->route('sales.create', ['saved' => $sale->id])->with('ok', 'تم تعديل الفاتورة — الطباعة اختيارية');
     }
 
     public function void(Request $r, Sale $sale)

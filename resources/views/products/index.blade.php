@@ -23,11 +23,14 @@
   @csrf
   <div class="row g-2 align-items-end">
     <div class="col-md-3"><label class="form-label">اسم الصنف</label><input name="name" class="form-control" required></div>
+    <div class="col-md-2"><label class="form-label">التصنيف</label><input name="category" class="form-control" placeholder="مثلاً: مشروبات"></div>
     <div class="col-md-2"><label class="form-label">الباركود</label><input name="barcode" class="form-control" inputmode="numeric" autocomplete="off"></div>
-    <div class="col-md-1"><label class="form-label">الوحدة</label><input name="unit" class="form-control" value="قطعة" required></div>
+    <div class="col-md-1"><label class="form-label">الوحدة الأساسية</label><input name="unit" class="form-control" value="حبة" required></div>
+    <div class="col-md-1"><label class="form-label">حبات/كرتون</label><input type="number" step="0.01" min="0.01" name="carton_qty" class="form-control"></div>
     <div class="col-md-1"><label class="form-label">الكمية</label><input type="number" step="0.01" min="0" name="qty" class="form-control" value="0"></div>
     @if($costs)<div class="col-md-2"><label class="form-label">الكلفة</label><input type="number" step="0.01" min="0" name="cost" class="form-control" value="0"></div>@else<input type="hidden" name="cost" value="0">@endif
     <div class="col-md-2"><label class="form-label">سعر البيع</label><input type="number" step="0.01" min="0" name="price" class="form-control" required></div>
+    <div class="col-md-2"><label class="form-label">سعر الكرتون</label><input type="number" step="0.01" min="0" name="carton_price" class="form-control"></div>
     <div class="col-md-1"><button class="btn btn-main w-100">إضافة</button></div>
   </div>
 </form>
@@ -37,11 +40,11 @@
 
 <div class="panel p-0 table-responsive">
 <table class="table align-middle mb-0">
-  <thead><tr><th>الصنف</th><th>الباركود</th><th>الوحدة</th><th>الكمية</th>@if($costs)<th>الكلفة</th>@endif<th>سعر البيع</th>@if($costs)<th>إجمالي الكلفة</th>@endif<th></th></tr></thead>
+  <thead><tr><th>الصنف</th><th>التصنيف</th><th>الباركود</th><th>الوحدات</th><th>الكمية</th>@if($costs)<th>الكلفة</th>@endif<th>سعر البيع</th>@if($costs)<th>إجمالي الكلفة</th>@endif<th></th></tr></thead>
   <tbody>
   @forelse($products as $p)
     <tr>
-      <td>{{ $p->name }}</td><td class="num">{{ $p->barcode }}</td><td>{{ $p->unit }}</td>
+      <td>{{ $p->name }}</td><td>{{ $p->category ?: '—' }}</td><td class="num">{{ $p->barcode }}</td><td>{{ $p->unit }}@if($p->carton_qty) / كرتون ({{ rtrim(rtrim(number_format($p->carton_qty, 2), '0'), '.') }})@endif</td>
       <td class="num">{{ rtrim(rtrim(number_format($p->qty, 2), '0'), '.') }}</td>
       @if($costs)<td class="num">{{ number_format($p->cost, 2) }}</td>@endif
       <td class="num">{{ number_format($p->price, 2) }}</td>

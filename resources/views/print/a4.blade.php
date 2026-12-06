@@ -9,11 +9,18 @@
 <title>{{ $d['title'] }} #{{ $d['no'] }}</title>
 @if($web)<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">@endif
 <style>
-body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#1b2a3a;direction:rtl;text-align:right}
+body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#1b2a3a;direction:rtl;text-align:right;background:#fff}
 table{border-collapse:collapse;width:100%}
-.muted{color:#5d6b79;font-size:9pt}
-.items th{background-color:#eef1f4;color:#1b2a3a;padding:8px 9px;font-size:9.5pt;border-top:2px solid #1b2a3a;border-bottom:1px solid #1b2a3a}
-.items td{padding:8px 9px;border-bottom:1px solid #d9dfe5;vertical-align:top}
+.muted{color:#607080;font-size:9pt}
+.sheet{border-top:5px solid #0b6e6e}
+.items{border:1px solid #d9dfe5;border-radius:4px;overflow:hidden}
+.items th{background-color:#0b6e6e;color:#ffffff;padding:10px 9px;font-size:9.5pt;border:0}
+.items td{padding:9px 9px;border-bottom:1px solid #e3e8ed;vertical-align:top}
+.items tbody tr:nth-child(even){background-color:#f7f9fa}
+.meta-card{border:1px solid #d9dfe5;border-radius:5px;background-color:#fbfcfd}
+.summary-card{border:1px solid #d9dfe5;border-radius:5px;background-color:#fbfcfd}
+.summary-total{background-color:#1b2a3a;color:#ffffff;border-radius:5px}
+.footer-line{border-top:2px solid #0b6e6e}
 @if($web)
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @@page{size:A4;margin:12mm}
@@ -26,7 +33,7 @@ table{border-collapse:collapse;width:100%}
 <div class="sheet">
 @if($d['void'])<div style="border:2px solid #b3261e;color:#b3261e;text-align:center;font-size:15pt;font-weight:bold;padding:5px;margin-bottom:10px">مستند ملغى@if(! empty($d['void']['reason'])) — {{ $d['void']['reason'] }}@endif</div>@endif
 
-<table style="background-color:#1b2a3a"><tr>
+<table style="background-color:#1b2a3a;border-radius:5px;overflow:hidden"><tr>
   <td style="padding:16px 18px;width:62%;vertical-align:top">
     <div style="font-size:23pt;font-weight:bold;color:#ffffff">{{ $store['name'] }}</div>
     @if($store['location'])<div style="font-size:10pt;color:#cfd8e3">{{ $store['location'] }}</div>@endif
@@ -41,14 +48,14 @@ table{border-collapse:collapse;width:100%}
 <table><tr><td style="background-color:#0b6e6e;height:4px;font-size:1px;line-height:4px">&nbsp;</td></tr></table>
 
 <table style="margin-top:14px"><tr>
-  <td style="width:50%;vertical-align:top;border:1px solid #d9dfe5;padding:9px 12px">
+  <td class="meta-card" style="width:50%;vertical-align:top;padding:11px 13px">
     <div class="muted">{{ $d['party_label'] }}</div>
     <div style="font-size:13pt;font-weight:bold">{{ $p['name'] }}</div>
     @if(! empty($p['phone']))<div class="muted">هاتف: {{ $p['phone'] }}</div>@endif
     @if(! empty($p['address']))<div class="muted">{{ $p['address'] }}</div>@endif
   </td>
   <td style="width:2%"></td>
-  <td style="vertical-align:top;border:1px solid #d9dfe5;padding:9px 12px">
+  <td class="meta-card" style="vertical-align:top;padding:11px 13px">
     @foreach($d['meta'] as $m)<div><span class="muted">{{ $m['label'] }}:</span> {{ $m['value'] }}</div>@endforeach
   </td>
 </tr></table>
@@ -68,7 +75,7 @@ table{border-collapse:collapse;width:100%}
     <tr>
       <td style="{{ $bg }}color:#5d6b79">{{ $i + 1 }}</td>
       <td style="{{ $bg }}">{{ $it['name'] }}@if(! empty($it['barcode']))<div class="muted">{{ $it['barcode'] }}</div>@endif</td>
-      <td style="{{ $bg }}text-align:center">{{ $fq($it['qty']) }}</td>
+      <td style="{{ $bg }}text-align:center">{{ $fq($it['qty']) }} {{ $it['unit'] ?? '' }}</td>
       <td style="{{ $bg }}text-align:left">{{ $f($it['price']) }}</td>
       <td style="{{ $bg }}text-align:left">{{ $f($it['amount']) }}</td>
     </tr>
@@ -82,16 +89,19 @@ table{border-collapse:collapse;width:100%}
 </tr></table>
 @endif
 
-<table style="margin-top:12px"><tr>
+<table style="margin-top:14px"><tr>
   <td style="width:55%;vertical-align:top;padding-left:14px">
     @if($d['notes'])<div class="muted">ملاحظات</div><div>{{ $d['notes'] }}</div>@endif
   </td>
   <td style="width:45%;vertical-align:top">
-    <table>
+    <table class="summary-card" style="padding:4px">
+      @if($hasItems && !empty($d['subtotal']) && $d['subtotal'] != $d['total'])
+      <tr><td style="padding:8px 13px" class="muted">إجمالي البنود</td><td style="padding:8px 13px;text-align:left">{{ $f($d['subtotal']) }} {{ $cur }}</td></tr>
+      @endif
       @if($hasItems)
       <tr>
-        <td style="background-color:#1b2a3a;color:#ffffff;padding:11px 13px;font-size:12pt;font-weight:bold">{{ $d['amount_label'] }}</td>
-        <td style="background-color:#1b2a3a;color:#ffffff;padding:11px 13px;font-size:14pt;font-weight:bold;text-align:left">{{ $f($d['total']) }} {{ $cur }}</td>
+        <td class="summary-total" style="padding:12px 13px;font-size:12pt;font-weight:bold">{{ $d['amount_label'] }}</td>
+        <td class="summary-total" style="padding:12px 13px;font-size:14pt;font-weight:bold;text-align:left">{{ $f($d['total']) }} {{ $cur }}</td>
       </tr>
       @endif
       @foreach($d['extras'] as $x)
@@ -110,7 +120,7 @@ table{border-collapse:collapse;width:100%}
   <td style="width:40%;border-top:1px solid #5d6b79;padding-top:6px;text-align:center" class="muted">{{ $d['sign'][1] }}</td>
 </tr></table>
 
-<table style="margin-top:22px;border-top:2px solid #0b6e6e"><tr>
+<table class="footer-line" style="margin-top:22px"><tr>
   <td style="padding-top:9px;vertical-align:top">
     @foreach($store['accounts'] as $a)<div style="font-weight:bold">{{ $a }}</div>@endforeach
   </td>

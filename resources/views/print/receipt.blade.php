@@ -43,7 +43,7 @@ body{width:{{ $w - 6 }}mm;margin:0 auto}
 <table>
   @foreach($d['items'] as $it)
   <tr><td colspan="2" style="font-weight:bold;padding-top:3px">{{ $it['name'] }}</td></tr>
-  <tr><td>{{ $fq($it['qty']) }} × {{ $f($it['price']) }}</td><td style="text-align:left">{{ $f($it['amount']) }}</td></tr>
+  <tr><td>{{ $fq($it['qty']) }} {{ $it['unit'] ?? '' }} × {{ $f($it['price']) }}</td><td style="text-align:left">{{ $f($it['amount']) }}</td></tr>
   @endforeach
 </table>
 <div class="dash"></div>

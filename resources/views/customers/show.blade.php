@@ -23,6 +23,7 @@
   <div class="row g-3 align-items-center">
     <div class="col-md-4"><div class="muted">الرصيد المستحق</div><div class="h3 mb-0 num {{ $bal > 0 ? 'bad' : 'okc' }}">{{ number_format($bal) }} <small class="fs-6 muted">{{ $cur }}</small></div></div>
     <div class="col-md-4"><div class="muted">المتأخر</div><div class="h5 mb-0 num {{ $customer->overdue > 0 ? 'bad' : 'muted' }}">{{ number_format($customer->overdue) }}</div></div>
+    @if($customer->overdue > 0 && $customer->whatsapp_url)<div class="col-md-4"><div class="muted">تذكير السداد</div><a class="btn btn-success btn-sm mt-1" target="_blank" rel="noopener" href="{{ $customer->whatsapp_url }}">واتساب</a></div>@endif
     <div class="col-md-4">
       @if($customer->credit_limit > 0)
         <div class="d-flex justify-content-between muted"><span>السقف {{ number_format($customer->credit_limit) }}</span><span class="num">{{ $u }}%</span></div>

@@ -36,4 +36,11 @@ class Customer extends Model
     {
         return $this->credit_limit > 0 ? round($this->balance / $this->credit_limit * 100) : 0;
     }
+    public function getWhatsappUrlAttribute(): ?string
+    {
+        $phone = preg_replace('/\D+/', '', (string) $this->phone);
+        if ($phone === '') return null;
+        $text = 'السلام عليكم '.$this->name.'، نذكّركم بوجود مبلغ متأخر قدره '.number_format((float) $this->overdue, 2).' '.\App\Models\Setting::currency().'. نرجو التكرم بالسداد. شكراً لتعاملكم معنا.';
+        return 'https://wa.me/'.$phone.'?text='.rawurlencode($text);
+    }
 }
