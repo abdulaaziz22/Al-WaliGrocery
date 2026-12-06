@@ -28,7 +28,7 @@ class PrintController extends Controller
         return Pdf::response($html, $name, $r->boolean('dl'), [$size, $h], 3);
     }
 
-    private function cur(): string { return config('app.currency', 'ر.س'); }
+    private function cur(): string { return \App\Models\Setting::currency(); }
 
     private function sale(int $id): array
     {
@@ -44,8 +44,11 @@ class PrintController extends Controller
                 ['label' => 'البائع', 'value' => $s->user?->name ?? '—'],
             ])),
             'items' => $s->items->map(fn ($it) => ['name' => $it->name, 'barcode' => $it->barcode ?: $it->product?->barcode, 'qty' => (float) $it->qty, 'price' => (float) $it->price, 'amount' => (float) $it->line_total])->all(),
-            'total' => (float) $s->total, 'amount_label' => 'إجمالي الفاتورة',
-            'extras' => ($c && ! $cash) ? [['label' => 'رصيد العميل الحالي', 'value' => number_format($c->balance, 2).' '.$this->cur()]] : [],
+            'total' => (float) $s->total, 'amount_label' => 'الإجمالي بعد الخصم',
+            'extras' => array_values(array_filter(array_merge(
+                $s->discount > 0 ? [['label' => 'الخصم', 'value' => number_format($s->discount, 2).' '.$this->cur()]] : [],
+                ($c && ! $cash) ? [['label' => 'رصيد العميل الحالي', 'value' => number_format($c->balance, 2).' '.$this->cur()]] : []
+            ))),
             'notes' => $s->notes, 'void' => $s->voided_at ? ['reason' => $s->void_reason] : null, 'sign' => ['البائع', 'المستلم'],
         ];
     }

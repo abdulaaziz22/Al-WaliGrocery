@@ -10,7 +10,7 @@ table{border-collapse:collapse;width:100%}
 <body>
 @if($purchase->isVoided())<div style="color:#b3261e;border:2px solid #b3261e;text-align:center;font-size:16pt;font-weight:bold;padding:6px;margin-bottom:10px">ملغاة@if($purchase->void_reason) — {{ $purchase->void_reason }}@endif</div>@endif
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
 @endphp
 <table style="border-bottom:2px solid #1b2a3a;margin-bottom:12px"><tr>

@@ -1,5 +1,5 @@
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $f = fn ($v) => number_format($v, 2);
   $fq = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
   $p = $d['party']; $fs = $w >= 80 ? 9 : 8;

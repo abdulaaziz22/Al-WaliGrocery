@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'البضاعة')
 @section('content')
-@php $cur = config('app.currency', 'ر.س'); $costs = auth()->user()->hasPerm('view_costs'); $manage = auth()->user()->hasPerm('manage_products'); @endphp
+@php $cur = \App\Models\Setting::currency(); $costs = auth()->user()->hasPerm('view_costs'); $manage = auth()->user()->hasPerm('manage_products'); @endphp
 <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">البضاعة</h1>@if($manage && $costs)<a href="{{ route('products.bulk') }}" class="btn btn-main">إدخال سريع (جدول)</a>@endif</div>
 
 @if($manage && $costs)

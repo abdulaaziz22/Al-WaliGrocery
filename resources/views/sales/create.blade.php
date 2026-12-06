@@ -49,7 +49,8 @@ $editItems = $rawItems
 
   <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-4 border-top pt-3">
     <div class="form-check d-none" id="forceBox"><input type="checkbox" name="force" value="1" class="form-check-input" id="force"><label for="force" class="form-check-label bad">تجاوز السقف لهذه الفاتورة</label></div>
-    <div class="ms-auto h4 mb-0 num">الإجمالي: <span id="total">0</span></div>
+    <div class="col-md-4"><label class="form-label">خصم الفاتورة</label><input type="number" step="0.01" min="0" name="discount" id="discount" class="form-control" value="{{ old('discount', $edit->discount ?? 0) }}"><div class="form-text">مبلغ الخصم بالعملة المختارة</div></div>
+    <div class="ms-auto h4 mb-0 num">الإجمالي بعد الخصم: <span id="total">0</span></div>
   </div>
   <div class="mt-3"><label class="form-label">ملاحظات</label><input name="notes" class="form-control" value="{{ old('notes', $edit->notes ?? '') }}"></div>
   <button class="btn btn-main mt-3">{{ $edit ? 'حفظ التعديل' : 'حفظ الفاتورة' }}</button>
@@ -139,11 +140,12 @@ function recalc(){
   body.querySelectorAll('tr').forEach(r => { t += +r.querySelector('.amt').value || 0;
     const qi = r.querySelector('.q'), av = r.dataset.avail;                       // تنبيه عندما تتجاوز الكمية المتوفر
     qi.classList.toggle('is-invalid', av !== undefined && +qi.value > +av); qi.title = av !== undefined ? 'المتوفر: ' + (+av).toLocaleString('en') : ''; });
-  $('#total').textContent = t.toLocaleString('en');
+  const discount = +$('#discount').value || 0;
+  $('#total').textContent = Math.max(0, t - discount).toLocaleString('en');
   const o = cust.selectedOptions[0], info = $('#limitInfo'), box = $('#forceBox');
   if (isCash()) { info.textContent = 'بيع نقدي: يُسجَّل في الصندوق ولا يدخل في حسابات العملاء.'; info.classList.remove('bad'); box.classList.add('d-none'); return; }
   if (!o || !o.value) { info.textContent = ''; box.classList.add('d-none'); return; }
-  const lim = +o.dataset.limit, bal = +o.dataset.bal, after = bal + t;
+  const lim = +o.dataset.limit, bal = +o.dataset.bal, after = bal + Math.max(0, t - discount);
   info.textContent = `الرصيد الحالي ${bal.toLocaleString('en')}` + (lim > 0 ? ` — السقف ${lim.toLocaleString('en')} — بعد الفاتورة ${after.toLocaleString('en')}` : ' — بلا سقف');
   const over = lim > 0 && after > lim;
   info.classList.toggle('bad', over); box.classList.toggle('d-none', !over);
@@ -174,6 +176,7 @@ body.addEventListener('input', e => {
   else if (e.target.classList.contains('q') || e.target.classList.contains('p')) lineFromQty(e.target.closest('tr'));
   recalc();
 });
+$('#discount').addEventListener('input', recalc);
 body.addEventListener('keydown', e => {
   if (e.target.classList.contains('bc')) {                       // خانة الباركود: Enter يجلب الصنف
     if (e.key !== 'Enter') return;

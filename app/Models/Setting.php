@@ -22,6 +22,11 @@ class Setting extends Model
         self::$cache = null;
     }
 
+    public static function currency(): string
+    {
+        return self::val('currency', 'SAR') === 'YER' ? 'ر.ي' : 'ر.س';
+    }
+
     // بيانات المتجر المطبوعة على الفواتير والسندات
     public static function store(): array
     {

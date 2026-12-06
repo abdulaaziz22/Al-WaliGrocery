@@ -8,7 +8,7 @@ table{border-collapse:collapse;width:100%}
 </style></head>
 <body>
 @if($payment->isVoided())<div style="color:#b3261e;border:2px solid #b3261e;text-align:center;font-size:16pt;font-weight:bold;padding:6px;margin-bottom:10px">ملغاة@if($payment->void_reason) — {{ $payment->void_reason }}@endif</div>@endif
-@php $cur = config('app.currency', 'ر.س'); @endphp
+@php $cur = \App\Models\Setting::currency(); @endphp
 <table style="border-bottom:2px solid #1b2a3a;margin-bottom:14px"><tr>
   <td style="width:50%;padding-bottom:10px"><div class="muted">سند قبض</div><div style="font-size:22pt;font-weight:bold">#{{ $payment->id }}</div></td>
   <td style="width:50%;padding-bottom:10px;text-align:left"><div class="muted">التاريخ</div><div>{{ $payment->paid_at->format('Y-m-d') }}</div></td>

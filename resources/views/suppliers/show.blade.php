@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $supplier->name)
 @section('content')
-@php $cur = config('app.currency', 'ر.س'); $u = $supplier->usage; $bal = $supplier->balance; @endphp
+@php $cur = \App\Models\Setting::currency(); $u = $supplier->usage; $bal = $supplier->balance; @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
     <h1 class="h4 mb-0">{{ $supplier->name }} @unless($supplier->active)<span class="badge text-bg-secondary">موقوف</span>@endunless</h1>

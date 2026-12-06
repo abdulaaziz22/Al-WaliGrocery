@@ -6,7 +6,7 @@
 .inv-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:1rem}
 .amount-box{background:var(--bg);border-radius:8px;padding:1rem 1.25rem}
 </style>
-@php $cur = config('app.currency', 'ر.س'); @endphp
+@php $cur = \App\Models\Setting::currency(); @endphp
 @include('partials.doc-actions', ['doc' => $payment, 'editRoute' => route('supplier-payments.edit', $payment), 'voidRoute' => route('supplier-payments.void', $payment), 'module' => 'purchases', 'what' => 'السند', 'confirm' => 'إلغاء هذا السند؟ سيُعاد المبلغ إلى مستحق المورد ويُعكس قيد الصندوق.'])
 @include('partials.print-bar', ['type' => 'supplier-payments', 'id' => $payment->id, 'name' => 'voucher'])
 <div class="d-flex flex-wrap gap-2 mb-3 noprint">

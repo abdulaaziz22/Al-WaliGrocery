@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'الصندوق')
 @section('content')
-@php $types = \App\Models\CashTransaction::TYPES; $cur = config('app.currency', 'ر.س'); $f = fn ($v) => number_format($v, 2); @endphp
+@php $types = \App\Models\CashTransaction::TYPES; $cur = \App\Models\Setting::currency(); $f = fn ($v) => number_format($v, 2); @endphp
 <h1 class="h4 mb-1">الصندوق</h1>
 <p class="muted small">دفتر مستقل عن حسابات العملاء والموردين: البيع والشراء النقدي، والدفعات النقدية، وما تسجّله هنا يدوياً.</p>
 

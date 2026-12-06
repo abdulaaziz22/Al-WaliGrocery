@@ -1,5 +1,5 @@
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $f = fn ($v) => number_format($v, 2);
   $debitLabel = $isCustomer ? 'عليه' : 'مشتريات'; $creditLabel = $isCustomer ? 'له' : 'مدفوع';
   $closingLabel = $isCustomer

@@ -2,7 +2,7 @@
 @section('title', 'قائمة الفواتير')
 @section('content')
 @php
-  $sales = $kind === 'sales'; $cur = config('app.currency', 'ر.س'); $f = fn ($v) => number_format($v, 2);
+  $sales = $kind === 'sales'; $cur = \App\Models\Setting::currency(); $f = fn ($v) => number_format($v, 2);
   $party = $sales ? 'customer' : 'supplier';
   $period = request('period');
   $link = fn (array $q) => request()->fullUrlWithQuery($q + ['page' => null]);

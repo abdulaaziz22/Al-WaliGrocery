@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class SaleController extends Controller
 {
-    private const HEADER = ['customer_id', 'customer_name', 'invoice_date', 'due_date', 'notes', 'payment_type'];
+    private const HEADER = ['customer_id', 'customer_name', 'invoice_date', 'due_date', 'discount', 'notes', 'payment_type'];
 
     private function customers(?Sale $edit = null)
     {
@@ -33,7 +33,7 @@ class SaleController extends Controller
         $d = $r->validate([
             'customer_id' => 'required_if:payment_type,credit|nullable|exists:customers,id', 'customer_name' => 'nullable|string|max:120', 'invoice_date' => 'required|date', 'due_date' => 'required|date|after_or_equal:invoice_date',
             'items' => 'required|array|min:1', 'items.*.name' => 'required|string', 'items.*.product_id' => 'nullable|exists:products,id',
-            'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0', 'notes' => 'nullable|string',
+            'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0', 'discount' => 'nullable|numeric|min:0', 'notes' => 'nullable|string',
             'payment_type' => 'required|in:credit,cash',
         ]);
         $d += ['customer_id' => null, 'customer_name' => null];   // الحقول غير المرسلة (بيع نقدي) تصبح فارغة
@@ -43,7 +43,11 @@ class SaleController extends Controller
         foreach ($d['items'] as $it)                    // المبلغ المُدخل يجب أن يقارب الكمية × السعر
             if (abs($it['amount'] - $it['qty'] * $it['price']) > $it['price'] * 0.006 + 0.02)
                 return [null, null, back()->withInput()->withErrors(['items' => 'مبلغ الصنف «'.$it['name'].'» لا يطابق الكمية × السعر.'])];
-        $total = collect($d['items'])->sum('amount');
+        $subtotal = round(collect($d['items'])->sum('amount'), 2);
+        $d['discount'] = round((float) ($d['discount'] ?? 0), 2);
+        if ($d['discount'] > $subtotal)
+            return [null, null, back()->withInput()->withErrors(['discount' => 'الخصم لا يمكن أن يتجاوز إجمالي البنود.'])];
+        $total = round($subtotal - $d['discount'], 2);
         if ($d['payment_type'] === 'cash') {            // البيع النقدي: يدخل الصندوق ولا يُنسب لحساب عميل
             $d['due_date'] = $d['invoice_date']; $d['customer_id'] = null;
         } else $d['customer_name'] = null;

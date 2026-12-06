@@ -6,7 +6,7 @@
 .inv-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:1rem}
 </style>
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $late = $sale->due_date->isPast();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
 @endphp
@@ -54,7 +54,10 @@
       <tr><td class="muted">{{ $i + 1 }}</td><td>{{ $it->name }}</td><td class="num muted">{{ $it->barcode ?: $it->product?->barcode }}</td><td class="num">{{ $fmt($it->qty) }}</td><td class="num">{{ number_format($it->price, 2) }}</td><td class="num">{{ number_format($it->line_total, 2) }}</td></tr>
       @endforeach
     </tbody>
-    <tfoot><tr class="fw-medium fs-5"><td colspan="5">إجمالي الفاتورة</td><td class="num">{{ number_format($sale->total, 2) }} {{ $cur }}</td></tr></tfoot>
+    <tfoot>
+      @if($sale->discount > 0)<tr><td colspan="5">إجمالي البنود</td><td class="num">{{ number_format($sale->total + $sale->discount, 2) }} {{ $cur }}</td></tr><tr><td colspan="5">الخصم</td><td class="num">-{{ number_format($sale->discount, 2) }} {{ $cur }}</td></tr>@endif
+      <tr class="fw-medium fs-5"><td colspan="5">الإجمالي بعد الخصم</td><td class="num">{{ number_format($sale->total, 2) }} {{ $cur }}</td></tr>
+    </tfoot>
   </table>
   </div>
 

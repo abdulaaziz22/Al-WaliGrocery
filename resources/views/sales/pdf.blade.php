@@ -10,7 +10,7 @@ table{border-collapse:collapse;width:100%}
 <body>
 @if($sale->isVoided())<div style="color:#b3261e;border:2px solid #b3261e;text-align:center;font-size:16pt;font-weight:bold;padding:6px;margin-bottom:10px">ملغاة@if($sale->void_reason) — {{ $sale->void_reason }}@endif</div>@endif
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
 @endphp
 <table style="border-bottom:2px solid #1b2a3a;margin-bottom:12px"><tr>
@@ -47,6 +47,10 @@ table{border-collapse:collapse;width:100%}
   </tr></thead>
   <tbody>
   @foreach($sale->items as $i => $it)
+    @if($sale->discount > 0)
+    <tr><td colspan="5" style="border-top:1px solid #d9dfe5">إجمالي البنود</td><td style="border-top:1px solid #d9dfe5;text-align:left">{{ number_format($sale->total + $sale->discount, 2) }} {{ $cur }}</td></tr>
+    <tr><td colspan="5">الخصم</td><td style="text-align:left">-{{ number_format($sale->discount, 2) }} {{ $cur }}</td></tr>
+    @endif
     <tr>
       <td style="color:#5d6b79">{{ $i + 1 }}</td>
       <td>{{ $it->name }}</td>
@@ -57,7 +61,7 @@ table{border-collapse:collapse;width:100%}
     </tr>
   @endforeach
     <tr>
-      <td colspan="5" style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;padding-top:10px">إجمالي الفاتورة</td>
+      <td colspan="5" style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;padding-top:10px">الإجمالي بعد الخصم</td>
       <td style="border-top:2px solid #1b2a3a;border-bottom:0;font-weight:bold;font-size:12.5pt;text-align:left;padding-top:10px">{{ number_format($sale->total, 2) }} {{ $cur }}</td>
     </tr>
   </tbody>

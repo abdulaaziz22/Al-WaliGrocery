@@ -6,7 +6,7 @@
 .inv-head{border-bottom:2px solid var(--ink);padding-bottom:1rem;margin-bottom:1rem}
 </style>
 @php
-  $cur = config('app.currency', 'ر.س');
+  $cur = \App\Models\Setting::currency();
   $late = $purchase->due_date->isPast();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');
 @endphp
