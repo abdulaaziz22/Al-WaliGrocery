@@ -9,18 +9,18 @@
 <title>{{ $d['title'] }} #{{ $d['no'] }}</title>
 @if($web)<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">@endif
 <style>
-body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#1b2a3a;direction:rtl;text-align:right;background:#fff}
+body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#111;direction:rtl;text-align:right;background:#fff}
 table{border-collapse:collapse;width:100%}
 .muted{color:#607080;font-size:9pt}
-.sheet{border-top:5px solid #0b6e6e}
+.sheet{border-top:5px solid #bf7b20}
 .items{border:1px solid #d9dfe5;border-radius:4px;overflow:hidden}
-.items th{background-color:#0b6e6e;color:#ffffff;padding:10px 9px;font-size:9.5pt;border:0}
+.items th{background-color:#173c35;color:#ffffff;padding:10px 9px;font-size:9.5pt;border:0}
 .items td{padding:9px 9px;border-bottom:1px solid #e3e8ed;vertical-align:top}
 .items tbody tr:nth-child(even){background-color:#f7f9fa}
 .meta-card{border:1px solid #d9dfe5;border-radius:5px;background-color:#fbfcfd}
 .summary-card{border:1px solid #d9dfe5;border-radius:5px;background-color:#fbfcfd}
-.summary-total{background-color:#1b2a3a;color:#ffffff;border-radius:5px}
-.footer-line{border-top:2px solid #0b6e6e}
+.summary-total{background-color:#173c35;color:#ffffff;border-radius:5px}
+.footer-line{border-top:2px solid #bf7b20}
 @if($web)
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @@page{size:A4;margin:12mm}
@@ -31,21 +31,22 @@ table{border-collapse:collapse;width:100%}
 <body>
 @if($web)<div class="noprint" style="text-align:center;margin-bottom:10px"><button onclick="window.print()" style="padding:8px 22px;font-size:14px;cursor:pointer">طباعة</button></div>@endif
 <div class="sheet">
-@if($d['void'])<div style="border:2px solid #b3261e;color:#b3261e;text-align:center;font-size:15pt;font-weight:bold;padding:5px;margin-bottom:10px">مستند ملغى@if(! empty($d['void']['reason'])) — {{ $d['void']['reason'] }}@endif</div>@endif
+@if($d['void'])<div style="border:2px solid #111;color:#111;text-align:center;font-size:15pt;font-weight:bold;padding:5px;margin-bottom:10px">مستند ملغى@if(! empty($d['void']['reason'])) — {{ $d['void']['reason'] }}@endif</div>@endif
 
-<table style="background-color:#1b2a3a;border-radius:5px;overflow:hidden"><tr>
+<table style="background-color:#173c35;border-radius:5px;overflow:hidden"><tr>
   <td style="padding:16px 18px;width:62%;vertical-align:top">
+    <img src="{{ $web ? asset('images/alwali-logo.png') : public_path('images/alwali-logo.png') }}" alt="{{ $store['name'] }}" style="width:145px;height:auto;border-radius:8px;margin-bottom:6px">
     <div style="font-size:23pt;font-weight:bold;color:#ffffff">{{ $store['name'] }}</div>
-    @if($store['location'])<div style="font-size:10pt;color:#cfd8e3">{{ $store['location'] }}</div>@endif
-    @if($store['phone'])<div style="font-size:10pt;color:#cfd8e3">هاتف: {{ $store['phone'] }}</div>@endif
+    @if($store['location'])<div style="font-size:10pt;color:#dddddd">{{ $store['location'] }}</div>@endif
+    @if($store['phone'])<div style="font-size:10pt;color:#dddddd">هاتف: {{ $store['phone'] }}</div>@endif
   </td>
   <td style="padding:16px 18px;vertical-align:top;text-align:left">
-    <div style="font-size:12pt;color:#cfd8e3">{{ $d['title'] }}@if($d['badge']) ({{ $d['badge'] }})@endif</div>
+    <div style="font-size:12pt;color:#dddddd">{{ $d['title'] }}@if($d['badge']) ({{ $d['badge'] }})@endif</div>
     <div style="font-size:23pt;font-weight:bold;color:#ffffff">#{{ $d['no'] }}</div>
-    <div style="font-size:10pt;color:#cfd8e3">{{ $d['date'] }}</div>
+    <div style="font-size:10pt;color:#dddddd">{{ $d['date'] }}</div>
   </td>
 </tr></table>
-<table><tr><td style="background-color:#0b6e6e;height:4px;font-size:1px;line-height:4px">&nbsp;</td></tr></table>
+<table><tr><td style="background-color:#bf7b20;height:4px;font-size:1px;line-height:4px">&nbsp;</td></tr></table>
 
 <table style="margin-top:14px"><tr>
   <td class="meta-card" style="width:50%;vertical-align:top;padding:11px 13px">
@@ -71,7 +72,7 @@ table{border-collapse:collapse;width:100%}
   </tr></thead>
   <tbody>
   @foreach($d['items'] as $i => $it)
-    @php $bg = $i % 2 ? 'background-color:#f6f8fa;' : ''; @endphp
+    @php $bg = $i % 2 ? 'background-color:#f2f2f2;' : ''; @endphp
     <tr>
       <td style="{{ $bg }}color:#5d6b79">{{ $i + 1 }}</td>
       <td style="{{ $bg }}">{{ $it['name'] }}@if(! empty($it['barcode']))<div class="muted">{{ $it['barcode'] }}</div>@endif</td>
@@ -83,7 +84,7 @@ table{border-collapse:collapse;width:100%}
   </tbody>
 </table>
 @else
-<table style="margin-top:14px;background-color:#eef1f4"><tr>
+<table style="margin-top:14px;background-color:#f2f2f2"><tr>
   <td style="padding:16px 18px;width:30%" class="muted">{{ $d['amount_label'] }}</td>
   <td style="padding:16px 18px;font-size:22pt;font-weight:bold">{{ $f($d['total']) }} {{ $cur }}</td>
 </tr></table>

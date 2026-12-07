@@ -7,22 +7,33 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1b2a3a;--bg:#eef1f4;--line:#d9dfe5;--accent:#0b6e6e;--bad:#b3261e;--warn:#a15c00;--ok:#2e7d32;--muted:#5d6b79}
+:root{--ink:#173c35;--ink-2:#0f2d28;--bg:#f5f3ec;--line:#dfe3da;--accent:#bf7b20;--accent-dark:#985d12;--bad:#b3261e;--warn:#a15c00;--ok:#2e7d32;--muted:#62706b;--cream:#fffdf7}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;-webkit-text-size-adjust:100%}
-.side{position:fixed;inset:0 0 0 auto;height:100vh;height:100dvh;width:220px;background:var(--ink);padding:1.5rem 1rem;z-index:10;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.side{position:fixed;inset:0 0 0 auto;height:100vh;height:100dvh;width:220px;background:var(--ink);padding:1.5rem 1rem;z-index:10;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-8px 0 24px rgba(23,60,53,.08)}
 .side .foot{margin-top:auto;padding-top:.75rem}
-.side .brand{color:#fff;font-weight:600;font-size:1.25rem;margin-bottom:1.5rem}
+.side .brand{color:#fff;font-weight:600;font-size:1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:.6rem}
+.brand-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(191,123,32,.25)}
+.brand-logo{display:block;width:154px;height:auto;border-radius:9px;margin-bottom:1.5rem;box-shadow:0 5px 16px rgba(0,0,0,.16)}
 .side a{display:block;color:#c9d3dd;text-decoration:none;padding:.6rem .8rem;border-radius:6px;margin-bottom:2px}
 .side a:hover,.side a.on{background:rgba(255,255,255,.1);color:#fff}
 main{margin-right:220px;padding:2rem;max-width:1280px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:1.25rem}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn-main{background:var(--accent);color:#fff;border:0}.btn-main:hover{background:#085858;color:#fff}
+.btn{border-radius:7px;font-weight:500;transition:background-color .15s,border-color .15s,box-shadow .15s}.btn:hover{box-shadow:0 2px 7px rgba(27,42,58,.12)}
+.btn-main{background:var(--accent);color:#fff;border:1px solid var(--accent)}.btn-main:hover{background:var(--accent-dark);color:#fff;border-color:var(--accent-dark)}
+.btn-outline-dark,.btn-outline-secondary,.btn-outline-success,.btn-outline-danger{border-width:1px}
 .bad{color:var(--bad)}.warn{color:var(--warn)}.okc{color:var(--ok)}.muted{color:var(--muted)}
 .meter{height:6px;background:#e3e8ed;border-radius:3px;overflow:hidden;min-width:90px}
 .meter i{display:block;height:100%;background:var(--accent)}
 .meter.hot i{background:var(--warn)}.meter.over i{background:var(--bad)}
-table th{font-weight:500;color:var(--muted);font-size:.9rem}
+table{border-color:var(--line)}
+table th{font-weight:600;color:var(--muted);font-size:.86rem;background:#f7f9fa;white-space:nowrap}
+table td,table th{padding:.75rem .7rem}
+table tbody tr:hover{background:#f8fbfb}
+.badge{border-radius:999px;padding:.38em .7em;font-weight:500}
+.status-ok{background:#e6f4ea;color:#216b35}.status-warn{background:#fff4d6;color:#825b00}.status-bad{background:#fde8e7;color:#9b2822}.status-neutral{background:#eef1f4;color:#526170}
+.alert{border:0;border-right:4px solid;border-radius:8px;box-shadow:0 2px 8px rgba(27,42,58,.05)}
+.alert-success{border-right-color:var(--ok)}.alert-danger{border-right-color:var(--bad)}.alert-warning{border-right-color:var(--warn)}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .topbar{display:none}
 .scrim{display:none}
@@ -78,7 +89,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 </head>
 <body>
-<header class="topbar"><button type="button" id="menuBtn" aria-label="القائمة" aria-expanded="false">&#9776;</button><span>دفتر الآجل</span>
+@php $brand = \App\Models\Setting::store(); @endphp
+<header class="topbar"><button type="button" id="menuBtn" aria-label="القائمة" aria-expanded="false">&#9776;</button><img src="{{ asset('images/alwali-logo-green.png') }}" alt="{{ $brand['name'] }}" style="width:78px;height:auto;border-radius:7px"><span>{{ $brand['name'] }}</span>
   <span style="margin-inline-start:auto;font-size:.85rem;font-weight:400;opacity:.85">{{ auth()->user()->name }}</span>
   <form method="post" action="{{ route('logout') }}" class="m-0">@csrf
     <button type="submit" style="font-size:.85rem;border:1px solid rgba(255,255,255,.4);padding:.25rem .6rem">خروج</button>
@@ -87,7 +99,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <div class="scrim" id="scrim"></div>
 <nav class="side" id="side">
   @php $u = auth()->user(); @endphp
-  <div class="brand">دفتر الآجل</div>
+  <img class="brand-logo" src="{{ asset('images/alwali-logo-green.png') }}" alt="{{ $brand['name'] }}">
   <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">الرئيسية</a>
   <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'on' : '' }}">العملاء</a>
   <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">البضاعة</a>
@@ -96,6 +108,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'on' : '' }}">الفواتير</a>
   @if($u->hasPerm('sales'))
     <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
+    <a href="{{ route('quotes.create') }}" class="{{ request()->routeIs('quotes.*') ? 'on' : '' }}">عرض سعر</a>
     <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.*') ? 'on' : '' }}">تسجيل دفعة</a>
   @endif
   @if($u->hasPerm('purchases'))
@@ -120,8 +133,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   </div>
 </nav>
 <main>
-  @if(session('ok'))<div class="alert alert-success py-2">{{ session('ok') }}</div>@endif
-  @if($errors->any())<div class="alert alert-danger py-2">@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
+  @if(session('ok'))<div class="alert alert-success py-2" role="status"><span aria-hidden="true">✓</span> {{ session('ok') }}</div>@endif
+  @if($errors->any())<div class="alert alert-danger py-2" role="alert"><strong>تعذّر الحفظ:</strong>@foreach($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
   @yield('content')
 </main>
 <script>

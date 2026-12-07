@@ -16,7 +16,8 @@ class Customer extends Model
         return ($d->day > $cut ? $d->copy()->startOfMonth()->addMonth() : $d->copy()->startOfMonth())->endOfMonth()->startOfDay();
     }
 
-    public function sales() { return $this->hasMany(Sale::class); }
+    // عروض الأسعار لا تدخل في رصيد العميل أو كشوف الحساب.
+    public function sales() { return $this->hasMany(Sale::class)->where('document_type', 'sale'); }
     public function payments() { return $this->hasMany(Payment::class); }
 
     // الرصيد المستحق = إجمالي المبيعات - إجمالي الدفعات

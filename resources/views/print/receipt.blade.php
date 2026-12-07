@@ -26,18 +26,19 @@ body{width:{{ $w - 6 }}mm;margin:0 auto}
 @if($d['void'])<div class="c" style="border:2px solid #000000;font-weight:bold;padding:3px;margin-bottom:5px">مستند ملغى</div>@endif
 
 <div class="c">
+  <img src="{{ $web ? asset('images/alwali-logo.png') : public_path('images/alwali-logo.png') }}" alt="{{ $store['name'] }}" style="width:{{ $w >= 80 ? 48 : 42 }}mm;height:auto;border-radius:5px;margin-bottom:2px">
   <div style="font-size:{{ $fs + 6 }}pt;font-weight:bold">{{ $store['name'] }}</div>
   @if($store['location'])<div>{{ $store['location'] }}</div>@endif
   @if($store['phone'])<div>هاتف: {{ $store['phone'] }}</div>@endif
 </div>
-<div class="dash"></div>
+<div class="dash" style="border-color:#bf7b20"></div>
 <div class="c" style="font-size:{{ $fs + 2 }}pt;font-weight:bold">{{ $d['title'] }}@if($d['badge']) ({{ $d['badge'] }})@endif</div>
 <table>
   <tr><td>رقم: <b>#{{ $d['no'] }}</b></td><td style="text-align:left">{{ $d['date'] }}</td></tr>
   <tr><td colspan="2">{{ $d['party_label'] }}: <b>{{ $p['name'] }}</b></td></tr>
   @foreach($d['meta'] as $m)<tr><td colspan="2">{{ $m['label'] }}: {{ $m['value'] }}</td></tr>@endforeach
 </table>
-<div class="dash"></div>
+<div class="dash" style="border-color:#bf7b20"></div>
 
 @if(! empty($d['items']))
 <table>

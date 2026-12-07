@@ -8,9 +8,9 @@ class InvoiceController extends Controller
 {
     public function index(Request $r)
     {
-        $kind = $r->kind === 'purchases' ? 'purchases' : 'sales';
+        $kind = in_array($r->kind, ['purchases', 'quotes']) ? $r->kind : 'sales';
         abort_if($kind === 'purchases' && ! $r->user()->hasPerm('purchases'), 403, 'ليست لديك صلاحية لفواتير الشراء.');
-        $sales = $kind === 'sales';
+        $sales = in_array($kind, ['sales', 'quotes']);
         $party = $sales ? 'customer' : 'supplier';
 
         [$from, $to] = match ($r->period) {
@@ -21,7 +21,7 @@ class InvoiceController extends Controller
         };
 
         // الفواتير الملغاة مخفية من الاستعلامات العادية، فنلغي الفلتر ونطبّق حالة الإلغاء بأنفسنا
-        $q = ($sales ? Sale::withoutGlobalScopes() : Purchase::withoutGlobalScopes())
+        $q = ($sales ? Sale::withoutGlobalScopes()->where('document_type', $kind === 'quotes' ? 'quote' : 'sale') : Purchase::withoutGlobalScopes())
             ->with([$party, 'user'])
             ->when($r->q, function ($x) use ($r, $party, $sales) {
                 $term = trim($r->q);

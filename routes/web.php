@@ -39,21 +39,28 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::middleware(Perm::with('sales'))->group(function () {
         Route::get('sales/create', [SaleController::class, 'create'])->name('sales.create');
         Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
+        Route::get('quotes/create', [SaleController::class, 'create'])->name('quotes.create');
+        Route::post('quotes', [SaleController::class, 'store'])->name('quotes.store');
+        Route::post('quotes/{sale}/convert', [SaleController::class, 'convert'])->name('quotes.convert');
         Route::get('payments/create', [PaymentController::class, 'create'])->name('payments.create');
         Route::post('payments', [PaymentController::class, 'store'])->name('payments.store');
         Route::middleware(Perm::with('edit'))->group(function () {
             Route::get('sales/{sale}/edit', [SaleController::class, 'edit'])->name('sales.edit');
             Route::put('sales/{sale}', [SaleController::class, 'update'])->name('sales.update');
+            Route::get('quotes/{sale}/edit', [SaleController::class, 'edit'])->name('quotes.edit');
+            Route::put('quotes/{sale}', [SaleController::class, 'update'])->name('quotes.update');
             Route::get('payments/{payment}/edit', [PaymentController::class, 'edit'])->name('payments.edit');
             Route::put('payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
         });
         Route::middleware(Perm::with('void'))->group(function () {
-            Route::post('sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
+        Route::post('sales/{sale}/void', [SaleController::class, 'void'])->name('sales.void');
+            Route::post('quotes/{sale}/void', [SaleController::class, 'void'])->name('quotes.void');
             Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->name('payments.void');
         });
     });
     Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
     Route::get('sales/{sale}/pdf', [SaleController::class, 'pdf'])->name('sales.pdf');
+    Route::get('quotes/{sale}', [SaleController::class, 'show'])->name('quotes.show');
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
     Route::get('payments/{payment}/pdf', [PaymentController::class, 'pdf'])->name('payments.pdf');
 

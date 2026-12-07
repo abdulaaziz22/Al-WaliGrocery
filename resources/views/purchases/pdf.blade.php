@@ -1,14 +1,14 @@
 <!doctype html>
 <html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <style>
-body{font-family:dejavusans;font-size:10.5pt;color:#1b2a3a;direction:rtl;text-align:right}
+body{font-family:dejavusans;font-size:10.5pt;color:#111;direction:rtl;text-align:right}
 table{border-collapse:collapse;width:100%}
 .muted{color:#5d6b79;font-size:9pt}
-.items th{background-color:#eef1f4;padding:6px 8px;font-size:9.5pt;color:#1b2a3a}
+.items th{background-color:#eeeeee;padding:6px 8px;font-size:9.5pt;color:#111}
 .items td{padding:6px 8px;border-bottom:1px solid #d9dfe5}
 </style></head>
 <body>
-@if($purchase->isVoided())<div style="color:#b3261e;border:2px solid #b3261e;text-align:center;font-size:16pt;font-weight:bold;padding:6px;margin-bottom:10px">ملغاة@if($purchase->void_reason) — {{ $purchase->void_reason }}@endif</div>@endif
+@if($purchase->isVoided())<div style="color:#111;border:2px solid #111;text-align:center;font-size:16pt;font-weight:bold;padding:6px;margin-bottom:10px">ملغاة@if($purchase->void_reason) — {{ $purchase->void_reason }}@endif</div>@endif
 @php
   $cur = \App\Models\Setting::currency();
   $fmt = fn ($v) => rtrim(rtrim(number_format($v, 2), '0'), '.');

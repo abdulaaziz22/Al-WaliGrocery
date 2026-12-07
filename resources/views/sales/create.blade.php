@@ -1,8 +1,9 @@
 @extends('layouts.app')
-@section('title', 'فاتورة جديدة')
+@section('title', ($quote ?? false) ? 'عرض سعر جديد' : 'فاتورة جديدة')
 @section('content')
 @php
 $edit = $edit ?? null;
+$quote = $quote ?? false;
 $rawItems = old('items');
 $editItems = $rawItems
   ? collect($rawItems)->map(fn ($it) => ['product_id' => $it['product_id'] ?? '', 'barcode' => '', 'name' => $it['name'] ?? '', 'unit' => $it['unit'] ?? 'حبة', 'unit_factor' => $it['unit_factor'] ?? 1, 'qty' => $it['qty'] ?? 1, 'price' => $it['price'] ?? '', 'amount' => $it['amount'] ?? ''])->values()
@@ -24,30 +25,36 @@ $editItems = $rawItems
 .quick-calc{background:#fffdf0;border:1px solid #eadca2;border-radius:8px}
 #items input,#items select{min-height:42px}
 </style>
-<h1 class="h4 mb-3">{{ $edit ? 'تعديل فاتورة بيع #'.$edit->id : 'فاتورة بيع' }}</h1>
+<h1 class="h4 mb-3">{{ $edit ? (($quote ? 'تعديل عرض سعر #' : 'تعديل فاتورة بيع #').$edit->id) : ($quote ? 'عرض سعر' : 'فاتورة بيع') }}</h1>
 <div class="muted small mb-3">البائع: <b>{{ $edit?->user?->name ?? auth()->user()->name }}</b></div>
-@if(request('saved'))<div class="alert alert-success d-flex flex-wrap align-items-center gap-2 py-2">تم حفظ الفاتورة #{{ request('saved') }}. <a class="btn btn-sm btn-outline-success" target="_blank" href="{{ route('print.show', ['type' => 'sales', 'id' => request('saved'), 'format' => 'pdf']) }}">طباعة اختيارية</a><a class="btn btn-sm btn-outline-dark" href="{{ route('sales.show', request('saved')) }}">عرض الفاتورة</a></div>@endif
+@if(request('saved'))<div class="alert alert-success d-flex flex-wrap align-items-center gap-2 py-2">تم حفظ {{ $quote ? 'عرض السعر' : 'الفاتورة' }} #{{ request('saved') }}. <a class="btn btn-sm btn-outline-success" target="_blank" href="{{ route('print.show', ['type' => $quote ? 'quotes' : 'sales', 'id' => request('saved'), 'format' => 'pdf']) }}">طباعة اختيارية</a><a class="btn btn-sm btn-outline-dark" href="{{ route($quote ? 'quotes.show' : 'sales.show', request('saved')) }}">عرض {{ $quote ? 'عرض السعر' : 'الفاتورة' }}</a></div>@endif
 @unless($edit)<div class="quick-tip small mb-3">الوضع السريع: امسح الباركود ثم اضغط Enter. استخدم F2 للعودة للباركود، وCtrl+Enter لحفظ الفاتورة.</div>@endunless
-<form method="post" action="{{ $edit ? route('sales.update', $edit) : route('sales.store') }}" class="panel" id="f">
+<form method="post" action="{{ $edit ? route($quote ? 'quotes.update' : 'sales.update', $edit) : route($quote ? 'quotes.store' : 'sales.store') }}" class="panel" id="f">
   @csrf
   @if($edit) @method('PUT') @endif
-  <div class="btn-group mb-3" role="group" aria-label="نوع الفاتورة">
+  @if(! $quote)<div class="btn-group mb-3" role="group" aria-label="نوع الفاتورة">
     <input type="radio" class="btn-check" name="payment_type" id="pt_credit" value="credit" @checked(old('payment_type', $edit->payment_type ?? 'credit') === 'credit')>
     <label class="btn btn-outline-dark" for="pt_credit">بيع آجل</label>
     <input type="radio" class="btn-check" name="payment_type" id="pt_cash" value="cash" @checked(old('payment_type', $edit->payment_type ?? 'credit') === 'cash')>
     <label class="btn btn-outline-dark" for="pt_cash">بيع نقدي</label>
-  </div>
+  </div>@else<input type="hidden" name="payment_type" value="credit">@endif
   <div class="row g-3">
     <div class="col-md-5"><label class="form-label" id="custLbl">العميل</label>
+      @if($quote)
+      <input name="customer_name" id="custName" class="form-control" placeholder="اكتب اسم العميل (اختياري)" value="{{ old('customer_name', $edit->customer_name ?? '') }}">
+      <select id="cust" class="d-none"><option value=""></option></select>
+      @else
       <select name="customer_id" id="cust" class="form-select" required>
         <option value="">اختر العميل</option>
         @foreach($customers as $c)
           <option value="{{ $c->id }}" data-limit="{{ $c->credit_limit }}" data-bal="{{ $c->balance - (($edit && $edit->payment_type === 'credit' && $edit->customer_id == $c->id) ? $edit->total : 0) }}" data-days="{{ $c->default_days }}" data-rule="{{ $c->due_rule }}" data-cutoff="{{ $c->cutoff_day ?: 25 }}" @selected(old('customer_id', $edit->customer_id ?? $selected) == $c->id)>{{ $c->name }}</option>
         @endforeach
       </select>
-      <input name="customer_name" id="custName" class="form-control d-none" placeholder="اسم الزبون (اختياري)" value="{{ old('customer_name', $edit->customer_name ?? '') }}" disabled></div>
+      <input name="customer_name" id="custName" class="form-control d-none" placeholder="اسم الزبون (اختياري)" value="{{ old('customer_name', $edit->customer_name ?? '') }}" disabled>
+      @endif
+    </div>
     <div class="col-md-3"><label class="form-label">تاريخ الفاتورة</label><input type="date" name="invoice_date" id="d1" class="form-control" value="{{ old('invoice_date', $edit ? $edit->invoice_date->toDateString() : now()->toDateString()) }}" required></div>
-    <div class="col-md-4"><label class="form-label">تاريخ الاستحقاق</label><input type="date" name="due_date" id="d2" class="form-control" value="{{ old('due_date', $edit ? $edit->due_date->toDateString() : '') }}" required></div>
+    @if($quote)<input type="hidden" name="due_date" id="d2" value="">@else<div class="col-md-4"><label class="form-label">تاريخ الاستحقاق</label><input type="date" name="due_date" id="d2" class="form-control" value="{{ old('due_date', $edit ? $edit->due_date->toDateString() : '') }}" required></div>@endif
   </div>
   <div id="limitInfo" class="small muted mt-2"></div>
 
@@ -71,7 +78,7 @@ $editItems = $rawItems
     </div>
   </div>
   <div class="mt-3"><label class="form-label">ملاحظات</label><input name="notes" class="form-control" value="{{ old('notes', $edit->notes ?? '') }}"></div>
-  <button id="saveBtn" class="btn btn-main mt-3">{{ $edit ? 'حفظ التعديل' : 'حفظ الفاتورة' }} <span class="small opacity-75">(Ctrl+Enter)</span></button>
+  <button id="saveBtn" class="btn btn-main mt-3">{{ $edit ? 'حفظ التعديل' : ($quote ? 'حفظ عرض السعر' : 'حفظ الفاتورة') }} <span class="small opacity-75">(Ctrl+Enter)</span></button>
 </form>
 
 <template id="row">
@@ -98,6 +105,7 @@ $productsJs = $products->map(function ($p) {
 <script>
 const PRODUCTS = @json($productsJs);
 const EDIT_ITEMS = @json($editItems);
+const QUOTE = @json($quote);
 const $ = s => document.querySelector(s), body = $('#items tbody'), cust = $('#cust');
 const norm = s => (s || '').toString().replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase().trim();
 PRODUCTS.forEach(p => p.n = norm(p.name));
@@ -174,7 +182,7 @@ function recalc(){
 }
 function updateCalculator(total){ const paid = +$('#calcPaid').value || 0; $('#calcDue').textContent = Math.max(0, total - paid).toLocaleString('en'); $('#calcChange').textContent = Math.max(0, paid - total).toLocaleString('en'); }
 const ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-const isCash = () => document.getElementById('pt_cash').checked;
+const isCash = () => !QUOTE && document.getElementById('pt_cash').checked;
 function setDue(){
   if (isCash()) { $('#d2').value = $('#d1').value; return; }
   const o = cust.selectedOptions[0], v = $('#d1').value; if (!o || !o.value || !v) return;
@@ -239,6 +247,11 @@ body.addEventListener('click', e => { if (e.target.classList.contains('del') && 
 cust.onchange = () => { setDue(); recalc(); };
 $('#d1').onchange = setDue;
 function syncType(init){
+  if (QUOTE) {
+    cust.classList.add('d-none'); cust.disabled = true; cust.required = false;
+    $('#custName').classList.remove('d-none'); $('#custName').disabled = false;
+    $('#custLbl').textContent = 'اسم العميل (اختياري)'; $('#d2').readOnly = false; recalc(); return;
+  }
   const c = isCash();
   cust.classList.toggle('d-none', c); cust.disabled = c; cust.required = !c;                     // النقدي: بدون حساب عميل/مورد
   $('#custName').classList.toggle('d-none', !c); $('#custName').disabled = !c;

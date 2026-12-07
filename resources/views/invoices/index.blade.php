@@ -2,19 +2,20 @@
 @section('title', 'قائمة الفواتير')
 @section('content')
 @php
-  $sales = $kind === 'sales'; $cur = \App\Models\Setting::currency(); $f = fn ($v) => number_format($v, 2);
+  $sales = in_array($kind, ['sales', 'quotes']); $quotes = $kind === 'quotes'; $cur = \App\Models\Setting::currency(); $f = fn ($v) => number_format($v, 2);
   $party = $sales ? 'customer' : 'supplier';
   $period = request('period');
   $link = fn (array $q) => request()->fullUrlWithQuery($q + ['page' => null]);
 @endphp
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h4 mb-0">قائمة الفواتير</h1>
-  <a href="{{ $sales ? route('sales.create') : route('purchases.create') }}" class="btn btn-main">{{ $sales ? 'فاتورة بيع جديدة' : 'فاتورة شراء جديدة' }}</a>
+  <a href="{{ $quotes ? route('quotes.create') : ($sales ? route('sales.create') : route('purchases.create')) }}" class="btn btn-main">{{ $quotes ? 'عرض سعر جديد' : ($sales ? 'فاتورة بيع جديدة' : 'فاتورة شراء جديدة') }}</a>
 </div>
 
 <div class="btn-group mb-3" role="group">
   <a href="{{ route('invoices.index', ['kind' => 'sales']) }}" class="btn {{ $sales ? 'btn-dark' : 'btn-outline-dark' }}">فواتير البيع</a>
   <a href="{{ route('invoices.index', ['kind' => 'purchases']) }}" class="btn {{ ! $sales ? 'btn-dark' : 'btn-outline-dark' }}">فواتير الشراء</a>
+  <a href="{{ route('invoices.index', ['kind' => 'quotes']) }}" class="btn {{ $quotes ? 'btn-dark' : 'btn-outline-dark' }}">عروض الأسعار</a>
 </div>
 
 <form class="panel mb-3" method="get">
@@ -55,7 +56,7 @@
   @forelse($invoices as $inv)
     @php
       $name = $inv->{$party}?->name ?? $inv->{$party.'_name'};
-      $show = $sales ? route('sales.show', $inv) : route('purchases.show', $inv);
+      $show = $quotes ? route('quotes.show', $inv) : ($sales ? route('sales.show', $inv) : route('purchases.show', $inv));
     @endphp
     <tr class="{{ $inv->voided_at ? 'opacity-50' : '' }}">
       <td><a href="{{ $show }}" class="text-decoration-none fw-medium num">#{{ $inv->id }}</a></td>
@@ -65,11 +66,11 @@
         @else{{ $name ?: ($sales ? 'بيع نقدي' : 'شراء نقدي') }}@endif
         @if(! $sales && $inv->ref_no)<div class="muted small">فاتورة المورد: {{ $inv->ref_no }}</div>@endif
       </td>
-      <td><span class="badge {{ $inv->payment_type === 'cash' ? 'text-bg-success' : 'text-bg-secondary' }}">{{ $inv->payment_type === 'cash' ? 'نقدي' : 'آجل' }}</span></td>
-      <td class="num {{ $inv->payment_type === 'credit' && ! $inv->voided_at && $inv->due_date->isPast() ? 'warn' : 'muted' }}">{{ $inv->payment_type === 'credit' ? $inv->due_date->format('Y-m-d') : '' }}</td>
+      <td><span class="badge {{ $quotes ? 'status-neutral' : ($inv->payment_type === 'cash' ? 'status-ok' : 'status-neutral') }}">{{ $quotes ? 'عرض سعر' : ($inv->payment_type === 'cash' ? 'نقدي' : 'آجل') }}</span></td>
+      <td class="num muted">{{ $quotes ? '' : ($inv->payment_type === 'credit' ? $inv->due_date->format('Y-m-d') : '') }}</td>
       <td class="num fw-medium">{{ $f($inv->total) }}</td>
       <td class="muted">{{ $inv->user?->name ?? '—' }}</td>
-      <td>@if($inv->voided_at)<span class="badge text-bg-danger">ملغاة</span>@elseif($inv->edited_at)<span class="badge text-bg-light border">معدّلة</span>@else<span class="muted small">سارية</span>@endif</td>
+      <td>@if($inv->voided_at)<span class="badge status-bad">ملغاة</span>@elseif($inv->edited_at)<span class="badge status-warn">معدّلة</span>@else<span class="badge status-ok">سارية</span>@endif</td>
     </tr>
   @empty
     <tr><td colspan="8" class="text-center muted py-4">لا توجد فواتير مطابقة.</td></tr>

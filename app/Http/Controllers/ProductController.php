@@ -10,8 +10,10 @@ class ProductController extends Controller
 {
     public function index(Request $r)
     {
-        $products = Product::when($r->q, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('barcode', 'like', "%{$r->q}%")->orWhere('category', 'like', "%{$r->q}%")))->orderBy('name')->get();
-        return view('products.index', compact('products'));
+        $products = Product::when($r->q, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$r->q}%")->orWhere('barcode', 'like', "%{$r->q}%")))
+            ->when($r->category, fn ($q) => $q->where('category', $r->category))->orderBy('name')->get();
+        $categories = Product::whereNotNull('category')->where('category', '!=', '')->distinct()->orderBy('category')->pluck('category');
+        return view('products.index', compact('products', 'categories'));
     }
 
     public function store(Request $r)

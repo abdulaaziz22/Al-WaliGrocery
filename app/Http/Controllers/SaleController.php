@@ -17,21 +17,24 @@ class SaleController extends Controller
 
     public function create(Request $r)
     {
-        return view('sales.create', ['customers' => $this->customers(), 'products' => Product::orderBy('name')->get(), 'selected' => $r->customer, 'edit' => null]);
+        $quote = $r->routeIs('quotes.*');
+        return view('sales.create', ['customers' => $this->customers(), 'products' => Product::orderBy('name')->get(), 'selected' => $r->customer, 'edit' => null, 'quote' => $quote]);
     }
 
     public function edit(Sale $sale)
     {
         abort_if($sale->isVoided(), 403, 'الفاتورة ملغاة ولا يمكن تعديلها.');
         $sale->load('items.product');
-        return view('sales.create', ['customers' => $this->customers($sale), 'products' => Product::orderBy('name')->get(), 'selected' => null, 'edit' => $sale]);
+        $quote = $sale->document_type === 'quote';
+        return view('sales.create', ['customers' => $this->customers($sale), 'products' => Product::orderBy('name')->get(), 'selected' => null, 'edit' => $sale, 'quote' => $quote]);
     }
 
     // يتحقق من البيانات ويحسب الإجمالي: [البيانات، الإجمالي، استجابة خطأ إن وُجدت]
     private function parse(Request $r, ?Sale $editing = null): array
     {
+        $quote = $r->routeIs('quotes.*');
         $d = $r->validate([
-            'customer_id' => 'required_if:payment_type,credit|nullable|exists:customers,id', 'customer_name' => 'nullable|string|max:120', 'invoice_date' => 'required|date', 'due_date' => 'required|date|after_or_equal:invoice_date',
+            'customer_id' => $quote ? 'nullable|exists:customers,id' : 'required_if:payment_type,credit|nullable|exists:customers,id', 'customer_name' => 'nullable|string|max:120', 'invoice_date' => 'required|date', 'due_date' => $quote ? 'nullable|date' : 'required|date|after_or_equal:invoice_date',
             'items' => 'required|array|min:1', 'items.*.name' => 'required|string', 'items.*.product_id' => 'nullable|exists:products,id',
             'items.*.unit' => 'nullable|string|max:30', 'items.*.unit_factor' => 'nullable|numeric|min:0.01', 'items.*.qty' => 'required|numeric|min:0.01', 'items.*.price' => 'required|numeric|min:0', 'items.*.amount' => 'nullable|numeric|min:0', 'discount' => 'nullable|numeric|min:0', 'notes' => 'nullable|string',
             'payment_type' => 'required|in:credit,cash',
@@ -48,7 +51,9 @@ class SaleController extends Controller
         if ($d['discount'] > $subtotal)
             return [null, null, back()->withInput()->withErrors(['discount' => 'الخصم لا يمكن أن يتجاوز إجمالي البنود.'])];
         $total = round($subtotal - $d['discount'], 2);
-        if ($d['payment_type'] === 'cash') {            // البيع النقدي: يدخل الصندوق ولا يُنسب لحساب عميل
+        if ($quote) {
+            $d['customer_id'] = null; $d['due_date'] = null;
+        } elseif ($d['payment_type'] === 'cash') {            // البيع النقدي: يدخل الصندوق ولا يُنسب لحساب عميل
             $d['due_date'] = $d['invoice_date']; $d['customer_id'] = null;
         } else $d['customer_name'] = null;
 
@@ -64,6 +69,10 @@ class SaleController extends Controller
     // أثر الفاتورة: البنود + حركات المخزون + الصندوق (للنقدي)
     private function applyEffects(Sale $sale, array $d): void
     {
+        if ($sale->document_type === 'quote') {
+            foreach ($d['items'] as $i) $sale->items()->create($i);
+            return;
+        }
         foreach ($d['items'] as $i) {
             $p = ! empty($i['product_id']) ? Product::find($i['product_id']) : null;
             $sale->items()->create($i + ['barcode' => $p?->barcode]);
@@ -78,14 +87,15 @@ class SaleController extends Controller
 
     public function store(Request $r)
     {
+        $quote = $r->routeIs('quotes.*');
         [$d, $total, $err] = $this->parse($r);
         if ($err) return $err;
-        $sale = DB::transaction(function () use ($d, $total) {
-            $sale = Sale::create(collect($d)->only(self::HEADER)->all() + ['total' => $total]);
+        $sale = DB::transaction(function () use ($d, $total, $quote) {
+            $sale = Sale::create(collect($d)->only(self::HEADER)->all() + ['total' => $total, 'document_type' => $quote ? 'quote' : 'sale']);
             $this->applyEffects($sale, $d);
             return $sale;
         });
-        return redirect()->route('sales.create', ['saved' => $sale->id])->with('ok', ($sale->payment_type === 'cash' ? 'تم تسجيل البيع النقدي في الصندوق' : 'تم تسجيل الفاتورة').' — الطباعة اختيارية');
+        return redirect()->route($quote ? 'quotes.create' : 'sales.create', ['saved' => $sale->id])->with('ok', ($quote ? 'تم حفظ عرض السعر' : ($sale->payment_type === 'cash' ? 'تم تسجيل البيع النقدي في الصندوق' : 'تم تسجيل الفاتورة')).' — الطباعة اختيارية');
     }
 
     // التعديل: نعكس أثر النسخة القديمة ثم نطبّق الجديدة (يبقى السجل كاملاً في المخزون والصندوق)
@@ -102,7 +112,7 @@ class SaleController extends Controller
             $sale->forceFill(['edited_at' => now(), 'edited_by' => auth()->id()])->save();
             $this->applyEffects($sale->refresh(), $d);
         });
-        return redirect()->route('sales.create', ['saved' => $sale->id])->with('ok', 'تم تعديل الفاتورة — الطباعة اختيارية');
+        return redirect()->route($sale->document_type === 'quote' ? 'quotes.create' : 'sales.create', ['saved' => $sale->id])->with('ok', ($sale->document_type === 'quote' ? 'تم تعديل عرض السعر' : 'تم تعديل الفاتورة').' — الطباعة اختيارية');
     }
 
     public function void(Request $r, Sale $sale)
@@ -114,14 +124,38 @@ class SaleController extends Controller
             Reverse::cash('sale_id', $sale->id, 'إلغاء فاتورة بيع #'.$sale->id);
             $sale->forceFill(['voided_at' => now(), 'void_reason' => $reason, 'voided_by' => auth()->id()])->save();
         });
-        return redirect()->route('sales.show', $sale)->with('ok', 'تم إلغاء الفاتورة وعكس أثرها على المخزون والحساب والصندوق');
+        return redirect()->route($sale->document_type === 'quote' ? 'quotes.show' : 'sales.show', $sale)->with('ok', $sale->document_type === 'quote' ? 'تم إلغاء عرض السعر' : 'تم إلغاء الفاتورة وعكس أثرها على المخزون والحساب والصندوق');
     }
 
     public function show(Sale $sale)
     {
         $sale->load('items.product');
         $customer = $sale->customer_id ? Customer::withSum('sales', 'total')->withSum('payments', 'amount')->find($sale->customer_id) : null;
-        return view('sales.show', compact('sale', 'customer'));
+        return view('sales.show', compact('sale', 'customer'))->with('quote', $sale->document_type === 'quote');
+    }
+
+    public function convert(Request $r, Sale $sale)
+    {
+        abort_if($sale->document_type !== 'quote', 404);
+        abort_if($sale->isVoided(), 403, 'عرض السعر ملغى ولا يمكن تحويله.');
+        $sale->load('items');
+        $converted = DB::transaction(function () use ($sale) {
+            $d = [
+                'customer_id' => null, 'customer_name' => $sale->customer_name,
+                'invoice_date' => today()->toDateString(), 'due_date' => today()->toDateString(),
+                'discount' => (float) $sale->discount, 'notes' => $sale->notes,
+                'payment_type' => 'cash',
+                'items' => $sale->items->map(fn ($i) => [
+                    'product_id' => $i->product_id, 'name' => $i->name, 'barcode' => $i->barcode,
+                    'unit' => $i->unit, 'unit_factor' => (float) $i->unit_factor,
+                    'qty' => (float) $i->qty, 'amount' => (float) $i->amount, 'price' => (float) $i->price,
+                ])->all(),
+            ];
+            $invoice = Sale::create(collect($d)->only(self::HEADER)->all() + ['total' => $sale->total, 'document_type' => 'sale']);
+            $this->applyEffects($invoice, $d);
+            return $invoice;
+        });
+        return redirect()->route('sales.show', $converted)->with('ok', 'تم تحويل عرض السعر إلى فاتورة بيع نقدية');
     }
 
     public function pdf(Sale $sale)

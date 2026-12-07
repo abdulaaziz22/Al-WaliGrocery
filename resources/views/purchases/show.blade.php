@@ -44,7 +44,7 @@
     <div class="col-6 col-md-3"><div class="muted small">تاريخ الاستحقاق</div><div class="num {{ $late ? 'warn' : '' }}">{{ $purchase->due_date->format('Y-m-d') }}</div></div>
     @endif
     <div class="col-6 col-md-3"><div class="muted small">المسجِّل</div><div>{{ $purchase->user?->name ?? '—' }}</div></div>
-    <div class="col-6 col-md-3"><div class="muted small">طريقة الدفع</div><div>@if($purchase->payment_type === 'cash')<span class="badge text-bg-success">نقدي (الصندوق)</span>@else<span class="badge text-bg-secondary">آجل</span>@endif</div></div>
+    <div class="col-6 col-md-3"><div class="muted small">طريقة الدفع</div><div>@if($purchase->payment_type === 'cash')<span class="badge status-ok">نقدي (الصندوق)</span>@else<span class="badge status-neutral">آجل</span>@endif</div></div>
   </div>
 
   <div class="table-responsive">

@@ -11,7 +11,7 @@ class PrintController extends Controller
     {
         if (in_array($type, ['purchases', 'supplier-payments'])) abort_unless($r->user()->hasPerm('purchases'), 403, 'ليست لديك صلاحية لهذا المستند.');
         $d = match ($type) {
-            'sales' => $this->sale($id), 'purchases' => $this->purchase($id),
+            'sales' => $this->sale($id), 'quotes' => $this->quote($id), 'purchases' => $this->purchase($id),
             'payments' => $this->payment($id), 'supplier-payments' => $this->supplierPayment($id),
             default => abort(404),
         };
@@ -37,9 +37,9 @@ class PrintController extends Controller
         $cash = $s->payment_type === 'cash';
         return [
             'file' => 'invoice', 'title' => 'فاتورة بيع', 'badge' => $cash ? 'نقدي' : 'آجل', 'no' => $s->id, 'date' => $s->invoice_date->format('Y-m-d'),
-            'party_label' => 'العميل', 'party' => ['name' => $c?->name ?? ($s->customer_name ?: 'بيع نقدي'), 'phone' => $c?->phone, 'address' => $c?->address],
+            'party_label' => 'العميل', 'party' => ['name' => $c?->name ?? ($s->customer_name ?: ($s->document_type === 'quote' ? '—' : 'بيع نقدي')), 'phone' => $c?->phone, 'address' => $c?->address],
             'meta' => array_values(array_filter([
-                $cash ? null : ['label' => 'تاريخ الاستحقاق', 'value' => $s->due_date->format('Y-m-d')],
+                ($cash || $s->document_type === 'quote') ? null : ['label' => 'تاريخ الاستحقاق', 'value' => $s->due_date->format('Y-m-d')],
                 ['label' => 'طريقة الدفع', 'value' => $cash ? 'نقدي' : 'آجل'],
                 ['label' => 'البائع', 'value' => $s->user?->name ?? '—'],
             ])),
@@ -51,6 +51,17 @@ class PrintController extends Controller
             ))),
             'notes' => $s->notes, 'void' => $s->voided_at ? ['reason' => $s->void_reason] : null, 'sign' => ['البائع', 'المستلم'],
         ];
+    }
+
+    private function quote(int $id): array
+    {
+        $d = $this->sale($id);
+        $d['file'] = 'quotation'; $d['title'] = 'عرض سعر'; $d['badge'] = null;
+        $d['meta'] = array_values(array_filter(array_map(fn ($m) => $m['label'] === 'طريقة الدفع' ? null : $m, $d['meta'])));
+        $d['amount_label'] = 'إجمالي عرض السعر';
+        $d['extras'] = array_values(array_filter($d['extras'], fn ($x) => $x['label'] === 'الخصم'));
+        $d['sign'] = ['المُعدّ', 'العميل'];
+        return $d;
     }
 
     private function purchase(int $id): array
