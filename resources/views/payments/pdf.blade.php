@@ -1,7 +1,7 @@
 <!doctype html>
 <html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <style>
-body{font-family:dejavusans;font-size:11pt;color:#1b2a3a;direction:rtl;text-align:right}
+body{font-family:xbriyaz;font-size:11pt;color:#1b2a3a;direction:rtl;text-align:right}
 table{border-collapse:collapse;width:100%}
 .muted{color:#5d6b79;font-size:9pt}
 .row td{padding:9px 6px;border-bottom:1px solid #d9dfe5;vertical-align:top}

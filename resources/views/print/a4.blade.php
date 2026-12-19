@@ -9,7 +9,7 @@
 <title>{{ $d['title'] }} #{{ $d['no'] }}</title>
 @if($web)<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">@endif
 <style>
-body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10.5pt;color:#111;direction:rtl;text-align:right;background:#fff}
+body{font-family:{{ $web ? "'IBM Plex Sans Arabic', Arial, Tahoma, sans-serif" : 'xbriyaz' }};font-size:10.5pt;color:#111;direction:rtl;text-align:right;background:#fff}
 table{border-collapse:collapse;width:100%}
 .muted{color:#607080;font-size:9pt}
 .sheet{border-top:5px solid #bf7b20}

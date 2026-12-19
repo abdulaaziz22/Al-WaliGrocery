@@ -106,6 +106,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'on' : '' }}">حركة المخزون</a>
   @if($u->hasPerm('cashbox'))<a href="{{ route('cashbox.index') }}" class="{{ request()->routeIs('cashbox.*') ? 'on' : '' }}">الصندوق</a>@endif
   <a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') ? 'on' : '' }}">الفواتير</a>
+  @if(auth()->user()->hasPerm('sales'))<a href="{{ route('bank-transfers.index') }}" class="{{ request()->routeIs('bank-transfers.*') ? 'on' : '' }}">حوالات البنك</a>@endif
   @if($u->hasPerm('sales'))
     <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">فاتورة جديدة</a>
     <a href="{{ route('quotes.create') }}" class="{{ request()->routeIs('quotes.*') ? 'on' : '' }}">عرض سعر</a>

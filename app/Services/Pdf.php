@@ -9,7 +9,10 @@ class Pdf
     {
         File::ensureDirectoryExists(storage_path('app/mpdf'));
         $mpdf = new \Mpdf\Mpdf([
-            'mode' => 'utf-8', 'format' => $format, 'default_font' => 'dejavusans',
+            // XB Riyaz is bundled with mPDF and has proper Arabic shaping/RTL support.
+            // Using it as the PDF default keeps invoices readable without depending on
+            // a font installed on the server or an external web-font request.
+            'mode' => 'utf-8', 'format' => $format, 'default_font' => 'xbriyaz',
             'margin_top' => $margin, 'margin_bottom' => $margin, 'margin_left' => $margin, 'margin_right' => $margin,
             'tempDir' => storage_path('app/mpdf'),
         ]);

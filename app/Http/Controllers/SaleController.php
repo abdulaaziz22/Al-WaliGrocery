@@ -166,7 +166,7 @@ class SaleController extends Controller
 
         \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('app/mpdf'));
         $mpdf = new \Mpdf\Mpdf([
-            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'xbriyaz',
             'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 14, 'margin_right' => 14,
             'tempDir' => storage_path('app/mpdf'),
         ]);

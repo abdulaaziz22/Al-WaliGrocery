@@ -2,7 +2,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{AuthController, UserController, DashboardController, CustomerController, ProductController, SaleController, PaymentController,
     SupplierController, PurchaseController, SupplierPaymentController, StockController, CashboxController, InvoiceController, BackupController,
-    PrintController, SettingsController, StatementController};
+    PrintController, SettingsController, StatementController, BankTransferController};
 use App\Http\Middleware\{ActiveUser, Perm};
 
 // ---------- الدخول ----------
@@ -16,6 +16,11 @@ Route::bind('sale', fn ($v) => \App\Models\Sale::withoutGlobalScopes()->findOrFa
 Route::bind('purchase', fn ($v) => \App\Models\Purchase::withoutGlobalScopes()->findOrFail($v));
 Route::bind('payment', fn ($v) => \App\Models\Payment::withoutGlobalScopes()->findOrFail($v));
 Route::bind('supplierPayment', fn ($v) => \App\Models\SupplierPayment::withoutGlobalScopes()->findOrFail($v));
+
+// يستقبل بيانات SMS من هاتف أندرويد مخصص، محمياً برمز في BANK_SMS_INGEST_TOKEN.
+Route::post('api/bank-sms', [BankTransferController::class, 'ingest'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('api.bank-sms');
 
 // ---------- كل ما يلي يتطلب تسجيل الدخول ----------
 Route::middleware(['auth', ActiveUser::class])->group(function () {
@@ -63,6 +68,13 @@ Route::middleware(['auth', ActiveUser::class])->group(function () {
     Route::get('quotes/{sale}', [SaleController::class, 'show'])->name('quotes.show');
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
     Route::get('payments/{payment}/pdf', [PaymentController::class, 'pdf'])->name('payments.pdf');
+
+    // الحوالات البنكية الواردة من SMS، والمراجعة اليدوية قبل إنشاء دفعة.
+    Route::middleware(Perm::with('sales'))->group(function () {
+        Route::get('bank-transfers', [BankTransferController::class, 'index'])->name('bank-transfers.index');
+        Route::post('bank-transfers/{bankTransfer}/approve', [BankTransferController::class, 'approve'])->name('bank-transfers.approve');
+        Route::post('bank-transfers/{bankTransfer}/reject', [BankTransferController::class, 'reject'])->name('bank-transfers.reject');
+    });
 
     // المشتريات والموردون (تكشف أسعار الشراء، فتتطلب صلاحية purchases)
     Route::middleware(Perm::with('purchases'))->group(function () {

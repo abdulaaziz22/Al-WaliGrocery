@@ -11,7 +11,7 @@
 <title>كشف حساب {{ $party->name }} - {{ $label }}</title>
 @if($web)<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">@endif
 <style>
-body{font-family:dejavusans,'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;font-size:10pt;color:#1b2a3a;direction:rtl;text-align:right}
+body{font-family:{{ $web ? "'IBM Plex Sans Arabic', Arial, Tahoma, sans-serif" : 'xbriyaz' }};font-size:10pt;color:#1b2a3a;direction:rtl;text-align:right}
 table{border-collapse:collapse;width:100%}
 .muted{color:#5d6b79;font-size:9pt}
 .led th{background-color:#eef1f4;color:#1b2a3a;padding:7px 8px;font-size:9pt;border-top:2px solid #1b2a3a;border-bottom:1px solid #1b2a3a}
